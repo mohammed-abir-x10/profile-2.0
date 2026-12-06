@@ -1,0 +1,96 @@
+@property --angle{
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---------- Main ---------- */
+main{
+  margin: auto;
+  padding: min(30px, 7%);
+}
+main p{
+  color: var(--text-clr);
+  margin-top: 5px;
+  margin-bottom: 15px;
+}
+
+.container{
+  margin: auto 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+/* ---------- Cards with animated glow border ---------- */
+/* NOTE: the glow ring relies on the default content-box sizing
+   (padding: 3px makes it 6px bigger than the card). Don't add a global
+   box-sizing: border-box reset here without the rule on ::before/::after. */
+.item{
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+  background-color: var(--hover-clr);
+  border: 1px solid black;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .3);
+  text-align: center;
+}
+.item::after, .item::before{
+  content: '';
+  position: absolute;
+  box-sizing: content-box;
+  width: 100%;
+  height: 100%;
+  background-image: conic-gradient(from var(--angle), #ff4545, #00ff99, #006aff, #ff0095, #ff4545);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: -1;
+  padding: 3px;
+  border-radius: 10px;
+  animation: 5s spin linear infinite;
+}
+.item::before{
+  filter: blur(1.5rem);
+  opacity: 0.1;
+}
+@keyframes spin{
+  from{
+    --angle: 0deg;
+  }
+  to{
+    --angle: 360deg;
+  }
+}
+
+/* The whole card is the clickable area */
+.item a{
+  display: block;
+  padding: 20px;
+  border-radius: 10px;
+  color: var(--text-clr);
+  font-weight: bold;
+  text-decoration: none;
+}
+.item a:focus-visible{
+  outline-offset: -4px;
+}
+.item p{
+  margin: 0;
+  padding: 3px;
+  color: var(--text-clr);
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .item::after, .item::before{
+    animation: none;
+  }
+  *, *::before, *::after{
+    transition: none !important;
+  }
+}
+

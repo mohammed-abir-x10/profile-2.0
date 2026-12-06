@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work | MOHAMMED ABIR</title>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+</head>
+<body data-page="home">
+<main>
+<article class="work-detail" id="work"><p class="muted">Loading...</p></article>
+<section class="comments" id="comments">
+    <h2>Comments</h2>
+    <form id="commentForm" class="ui-form" hidden>
+        <div class="field"><label for="body" class="sr-only">Your comment</label>
+            <textarea id="body" name="body" maxlength="1000" required placeholder="Write a comment..."></textarea></div>
+        <button class="btn" type="submit">Post comment</button>
+        <span id="commentMsg" class="muted" role="status"></span>
+    </form>
+    <p class="muted" id="loginHint" hidden><a href="/login">Login</a> or <a href="/register">register</a> to comment.</p>
+    <div id="commentList"></div>
+</section>
+</main>
+    <script src="/assets/js/layout.js"></script>
+    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/work.js"></script>
+</body>
+</html>
