@@ -39,3 +39,29 @@ CREATE TABLE IF NOT EXISTS login_fails (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS login_fails_ident ON login_fails (ident, created_at);
+
+
+-- Community profile and esports features (safe to run more than once).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(60);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+CREATE TABLE IF NOT EXISTS password_resets (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS password_resets_user ON password_resets(user_id, expires_at);
+CREATE TABLE IF NOT EXISTS esports_results (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  category VARCHAR(20) NOT NULL CHECK (category IN ('Tournament','Scrim')),
+  match_name VARCHAR(150) NOT NULL,
+  team_name VARCHAR(150),
+  result VARCHAR(500) NOT NULL,
+  played_at TIMESTAMPTZ NOT NULL,
+  image_url TEXT,
+  video_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

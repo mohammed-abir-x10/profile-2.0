@@ -17,3 +17,16 @@ Stack: plain HTML/CSS/JS in `public/`, API in `api/`, Neon Postgres (database), 
 7. Log in → **Admin → Works** → add your work. Put your photo at `public/assets/images/profile.jpg` and push.
 
 Never commit real secrets. `.env.example` lists the variables; `.gitignore` already excludes `.env*`.
+
+
+## New community + esports features
+After deploying the updated code, run the **entire updated `database.sql`** in the Neon SQL Editor (it uses `IF NOT EXISTS` / additive migrations and can be run on the existing database).
+Add these Vercel environment variables for password recovery:
+- `RESEND_API_KEY` = API key from Resend
+- `RESEND_FROM_EMAIL` = a verified sender address in Resend
+- `PUBLIC_SITE_URL` = your site's full URL, e.g. `https://your-site.vercel.app`
+
+The navbar now links to Games, Esports, Image Generator and Dashboard. Admins can publish results at `/esports-admin`; users can edit their display name and avatar at `/profile`. Profile and esports uploads use Vercel Blob. Upload limit is 4 MB per file; MP4 videos and common image formats are supported.
+Password recovery requires the Resend settings above. Without them, the request endpoint returns a configuration error rather than silently pretending an email was sent.
+
+Chess currently provides a movable board practice mode only; legal chess rules/checkmate validation are not implemented. Tic Tac Toe is playable.

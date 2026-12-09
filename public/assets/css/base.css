@@ -263,3 +263,21 @@ td form{ display:inline; }
     }
   }
 }
+
+/* Modern responsive top navigation */
+body{display:block;min-height:100vh}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px clamp(18px,5vw,72px);background:rgba(17,18,26,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--line-clr)}
+#topbar .brand{font-size:1.35rem;font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--text-clr)}
+#topbar .brand span{color:var(--accent-clr)}
+#topbar .nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#topbar .nav-links a{color:var(--secondary-text-clr);text-decoration:none;padding:9px 13px;border-radius:9px;font-size:.92rem}
+#topbar .nav-links a:hover,#topbar .nav-links a.active{color:#fff;background:var(--hover-clr)}
+.nav-toggle{display:none;background:var(--hover-clr);color:white;border:1px solid var(--line-clr);border-radius:9px;padding:8px 12px;font-size:1.1rem}
+main{max-width:1200px;margin:auto;padding:clamp(20px,4vw,48px)}
+@media(max-width:760px){#topbar{flex-wrap:wrap}.nav-toggle{display:block}.nav-links{display:none!important;width:100%;flex-direction:column;align-items:stretch!important}.nav-links.open{display:flex!important}.nav-links a{width:auto}}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:24px 0}
+.feature-card{display:block;padding:22px;border:1px solid var(--line-clr);border-radius:16px;background:linear-gradient(145deg,#1d2130,#151722);color:var(--text-clr);text-decoration:none;transition:.2s}
+.feature-card:hover{transform:translateY(-3px);border-color:var(--accent-clr)}
+.feature-card .emoji{font-size:2rem}.feature-card h3{margin:12px 0 6px}.feature-card p{color:var(--secondary-text-clr);margin:0}
+.profile-row{display:flex;align-items:center;gap:16px}.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#272b3a}
+.result-media{max-width:100%;max-height:360px;border-radius:12px;margin-top:12px}.download-link{display:inline-block;margin:8px 8px 0 0}
