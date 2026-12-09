@@ -1,1 +1,38 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chess | Games</title><link rel="stylesheet" href="/assets/css/base.css"><style>.chess{display:grid;grid-template-columns:repeat(8,min(10vw,68px));width:max-content;border:4px solid #454b66}.sq{width:min(10vw,68px);height:min(10vw,68px);display:grid;place-items:center;font-size:clamp(1.5rem,5vw,2.7rem);cursor:pointer}.light{background:#e8dfc9;color:#171923}.dark{background:#71866f;color:#171923}.selected{outline:4px solid #6b73ff;outline-offset:-4px}</style></head><body data-page="games"><main><h1>Chess Board</h1><p class="muted">Board practice mode. Select a piece, then a destination square. Full legal-move validation is not included yet.</p><div id="board" class="chess" aria-label="Chess board"></div><button class="btn" id="reset" style="margin-top:16px">Reset board</button></main><script src="/assets/js/layout.js"></script><script>const initial=['♜','♞','♝','♛','♚','♝','♞','♜','♟','♟','♟','♟','♟','♟','♟','♟','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','♙','♙','♙','♙','♙','♙','♙','♙','♖','♘','♗','♕','♔','♗','♘','♖'];let board=[...initial],sel=-1;function draw(){let el=document.getElementById('board');el.innerHTML='';board.forEach((p,i)=>{let x=document.createElement('button');x.className='sq '+((Math.floor(i/8)+i%8)%2?'dark':'light')+(sel===i?' selected':'');x.textContent=p;x.onclick=()=>{if(sel<0){if(p){sel=i;draw()}}else{board[i]=board[sel];board[sel]='';sel=-1;draw()}};el.append(x)})}document.getElementById('reset').onclick=()=>{board=[...initial];sel=-1;draw()};draw();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess Arena | ABIR</title><link rel="stylesheet" href="/assets/css/base.css">
+</head>
+<body data-page="games">
+<main class="chess-page">
+  <div class="chess-heading"><div><p class="eyebrow">GAMES ARENA</p><h1>Chess Arena</h1><p class="muted">Play a quick match, challenge a friend, or create an online room.</p></div><a class="btn ghost" href="/games">← All games</a></div>
+  <section id="modePicker" class="chess-mode-grid">
+    <button class="mode-card" data-mode="ai"><span class="mode-icon">♟</span><b>Play vs AI</b><small>Choose a difficulty and play against the computer.</small></button>
+    <button class="mode-card" data-mode="local"><span class="mode-icon">♙♟</span><b>Same Device</b><small>Two players, one board, take turns.</small></button>
+    <button class="mode-card" data-mode="online"><span class="mode-icon">♔♚</span><b>Online Friend</b><small>Create a room or join a friend using a room code.</small></button>
+  </section>
+  <section id="gamePanel" class="chess-layout" hidden>
+    <div class="chess-main card">
+      <div class="chess-game-top"><div><span class="eyebrow" id="modeLabel">MATCH</span><h2 id="gameTitle">Chess</h2></div><button id="changeMode" class="btn ghost small">Change mode</button></div>
+      <div id="onlineTools" class="online-tools" hidden>
+        <button id="createRoom" class="btn">Create room</button>
+        <div class="join-row"><input id="roomCode" maxlength="8" placeholder="Enter room code" aria-label="Room code"><button id="joinRoom" class="btn ghost">Join</button></div>
+        <p id="roomInfo" class="muted">Online play requires you to log in first.</p>
+      </div>
+      <div class="player-strip"><div class="player-avatar">♔</div><div><b id="topPlayer">Black</b><small id="topMeta">Opponent</small></div><span id="topTurn" class="turn-pill">Waiting</span></div>
+      <div id="chessBoard" class="chess-board" aria-label="Interactive chessboard"></div>
+      <div class="player-strip"><div class="player-avatar">♙</div><div><b id="bottomPlayer">White</b><small id="bottomMeta">You</small></div><span id="bottomTurn" class="turn-pill">White to move</span></div>
+      <p id="gameStatus" class="game-status" aria-live="polite">Choose a game mode to begin.</p>
+      <div class="chess-actions"><button id="undoMove" class="btn ghost">↶ Undo</button><button id="flipBoard" class="btn ghost">⇅ Flip board</button><button id="newGame" class="btn">New game</button></div>
+    </div>
+    <aside class="chess-side">
+      <div id="aiSettings" class="card" hidden><h3>AI difficulty</h3><select id="aiLevel"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select><p class="muted">The computer chooses legal moves and evaluates material and board position.</p></div>
+      <div class="card"><h3>Captured pieces</h3><p class="muted">Black lost <span id="blackCaptured">—</span></p><p class="muted">White lost <span id="whiteCaptured">—</span></p></div>
+      <div class="card"><h3>Move history</h3><ol id="moveHistory" class="move-history"><li class="muted">Moves will appear here.</li></ol></div>
+      <div id="promotionBox" class="card" hidden><h3>Promote pawn</h3><div class="promotion-options"><button data-promotion="q">Queen</button><button data-promotion="r">Rook</button><button data-promotion="b">Bishop</button><button data-promotion="n">Knight</button></div></div>
+    </aside>
+  </section>
+</main>
+<script src="/assets/js/layout.js"></script><script type="module" src="/assets/js/chess.js"></script>
+</body></html>

@@ -32,3 +32,16 @@ form.addEventListener("submit", async (e) => {
     btn.disabled = false;
   }
 });
+
+// Accessible show/hide password control
+document.querySelectorAll("[data-toggle-password]").forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    const input = document.getElementById(toggle.dataset.togglePassword);
+    if (!input) return;
+    const showing = input.type === "password";
+    input.type = showing ? "text" : "password";
+    toggle.textContent = showing ? "Hide" : "Show";
+    toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+    toggle.setAttribute("aria-pressed", String(showing));
+  });
+});

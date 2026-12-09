@@ -43,7 +43,7 @@
   window.me.then((user) => {
     if (user) {
       item('profile','/profile','Profile');
-      if (user.role === 'admin') { item('admin', '/admin', 'Admin'); item('esports-admin','/esports-admin','Manage Results'); }
+      if (user.role === 'admin') { item('admin', '/admin', 'Admin'); }
       const out = item('logout', '#', 'Logout');
       out.addEventListener('click', async (e) => { e.preventDefault(); try { await window.api('/api/auth?action=logout',{json:{}}); } finally { location.href='/login'; } });
     } else { item('login','/login','Login'); item('register','/register','Create account'); }

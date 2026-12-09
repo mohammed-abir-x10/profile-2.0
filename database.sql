@@ -65,3 +65,18 @@ CREATE TABLE IF NOT EXISTS esports_results (
   video_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+
+-- Online chess rooms. Run this migration in Neon SQL Editor.
+CREATE TABLE IF NOT EXISTS chess_rooms (
+  id SERIAL PRIMARY KEY,
+  room_code VARCHAR(8) NOT NULL UNIQUE,
+  white_user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  black_user_id INT REFERENCES users(id) ON DELETE SET NULL,
+  fen TEXT NOT NULL,
+  pgn TEXT NOT NULL DEFAULT '',
+  status VARCHAR(16) NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting','active','finished')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS chess_rooms_updated ON chess_rooms(updated_at DESC);
