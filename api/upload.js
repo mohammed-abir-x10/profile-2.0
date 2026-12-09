@@ -102,7 +102,7 @@ export default async function handler(req, res) {
 
     // New PUBLIC Blob Store token
     const blobToken =
-      process.env.ASHBORNE_BLOB_READ_WRITE_TOKEN;
+  process.env.ASHBORNE_READ_WRITE_TOKEN;
 
     if (!blobToken) {
       return send(res, 500, {
