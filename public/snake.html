@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Neon Snake | ABIR</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .snake-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+    .snake-hud {
+      display: flex; justify-content: space-around; align-items: center;
+      background: var(--card-clr); border: 1px solid var(--line-clr); border-radius: 14px;
+      padding: 12px; margin: 16px 0;
+    }
+    .snake-hud b { font-size: 1.35rem; color: #00e5ff; display: block; }
+    #snakeCanvas {
+      background: #0c0f1a; border: 2px solid #3a4060; border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55); max-width: 100%; height: auto;
+    }
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 58px); gap: 8px;
+      justify-content: center; margin: 16px auto 0;
+    }
+    .dpad button {
+      height: 54px; border-radius: 12px; border: 1px solid var(--line-clr);
+      background: var(--card-clr); color: #fff; font-size: 1.2rem; cursor: pointer;
+    }
+    .dpad button:active { background: var(--accent-clr); }
+  </style>
+</head>
+<body data-page="games">
+<main>
+  <div class="snake-wrap">
+    <a href="/games" class="back-link">← Back to Games Arena</a>
+    <h1 style="margin:0 0 6px;">Neon Snake</h1>
+    <p class="muted" style="margin:0;">Use Arrow keys, WASD, or touch buttons below.</p>
+
+    <div class="snake-hud">
+      <div><small class="muted">Score</small><b id="score">0</b></div>
+      <div><small class="muted">Best Score</small><b id="best" style="color:#8f88ff">0</b></div>
+      <div>
+        <small class="muted">Speed</small>
+        <select id="speedSel" style="padding:4px 8px;border-radius:8px;background:#111522;color:#fff;border:1px solid #424761;">
+          <option value="135">Chill</option>
+          <option value="100" selected>Normal</option>
+          <option value="70">Turbo</option>
+        </select>
+      </div>
+    </div>
+
+    <canvas id="snakeCanvas" width="400" height="400"></canvas>
+    <div style="margin-top:16px;">
+      <button class="btn" id="startBtn" type="button">▶ Start / Restart</button>
+    </div>
+
+    <div class="dpad">
+      <div></div><button type="button" data-dir="U">▲</button><div></div>
+      <button type="button" data-dir="L">◀</button><button type="button" data-dir="D">▼</button><button type="button" data-dir="R">▶</button>
+    </div>
+  </div>
+</main>
+<script src="/assets/js/layout.js"></script>
+<script>
+  const canvas = document.getElementById('snakeCanvas');
+  const ctx = canvas.getContext('2d');
+  let best = Number(localStorage.getItem('abir_snake_best') || 0);
+  document.getElementById('best').textContent = best;
+  let snake, dx, dy, food, score, loop;
+
+  function setDir(dir) {
+    if (dir === 'U' && dy === 0) { dx = 0; dy = -20; }
+    if (dir === 'D' && dy === 0) { dx = 0; dy = 20; }
+    if (dir === 'L' && dx === 0) { dx = -20; dy = 0; }
+    if (dir === 'R' && dx === 0) { dx = 20; dy = 0; }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setDir('U');
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setDir('D');
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setDir('L');
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setDir('R');
+  });
+  document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => setDir(b.dataset.dir));
+
+  function spawnFood() {
+    return { x: Math.floor(Math.random() * 20) * 20, y: Math.floor(Math.random() * 20) * 20 };
+  }
+
+  function drawGrid() {
+    ctx.fillStyle = '#0c0f1a';
+    ctx.fillRect(0, 0, 400, 400);
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    for (let i = 0; i <= 400; i += 20) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 400); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(400, i); ctx.stroke();
+    }
+  }
+
+  function start() {
+    clearInterval(loop);
+    snake = [{ x: 200, y: 200 }, { x: 180, y: 200 }];
+    dx = 20; dy = 0; score = 0;
+    food = spawnFood();
+    document.getElementById('score').textContent = '0';
+    const speed = Number(document.getElementById('speedSel').value);
+
+    loop = setInterval(() => {
+      const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+      if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400 || snake.some(s => s.x === head.x && s.y === head.y)) {
+        clearInterval(loop);
+        if (window.showToast) window.showToast('Game Over! Final Score: ' + score);
+        return;
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        document.getElementById('score').textContent = score;
+        if (score > best) {
+          best = score;
+          localStorage.setItem('abir_snake_best', String(best));
+          document.getElementById('best').textContent = best;
+        }
+        food = spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      drawGrid();
+      // Food glow
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#f43f5e';
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.roundRect(food.x + 2, food.y + 2, 16, 16, 6);
+      ctx.fill();
+
+      // Snake segments
+      snake.forEach((seg, idx) => {
+        ctx.shadowBlur = idx === 0 ? 14 : 6;
+        ctx.shadowColor = idx === 0 ? '#00e5ff' : '#6c63ff';
+        ctx.fillStyle = idx === 0 ? '#00e5ff' : '#6c63ff';
+        ctx.beginPath();
+        ctx.roundRect(seg.x + 1, seg.y + 1, 18, 18, 5);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+    }, speed);
+  }
+
+  drawGrid();
+  document.getElementById('startBtn').onclick = start;
+</script>
+</body>
+</html>

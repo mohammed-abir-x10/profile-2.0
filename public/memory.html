@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Memory Match | ABIR</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .mem-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+    .mem-hud {
+      display: flex; justify-content: space-around; background: var(--card-clr);
+      border: 1px solid var(--line-clr); border-radius: 14px; padding: 12px; margin: 16px 0;
+    }
+    .mem-hud b { font-size: 1.3rem; color: #8f88ff; display: block; }
+    .mem-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      max-width: 400px; margin: 20px auto; perspective: 900px;
+    }
+    .m-card {
+      aspect-ratio: 1; position: relative; transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer; border: none; background: transparent; padding: 0;
+    }
+    .m-card.flipped, .m-card.matched { transform: rotateY(180deg); }
+    .m-face {
+      position: absolute; inset: 0; border-radius: 16px; display: grid; place-items: center;
+      backface-visibility: hidden; font-size: 2rem; border: 1px solid #3c4260;
+    }
+    .m-front {
+      background: linear-gradient(145deg, #21263c, #141827);
+      color: #6c63ff; font-weight: 800; font-size: 1.4rem;
+    }
+    .m-back {
+      background: linear-gradient(145deg, #322c6b, #1d2238);
+      transform: rotateY(180deg); border-color: #8f88ff;
+    }
+    .m-card.matched .m-back {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.35), rgba(108, 99, 255, 0.3));
+      border-color: #10b981;
+    }
+  </style>
+</head>
+<body data-page="games">
+<main>
+  <div class="mem-wrap">
+    <a href="/games" class="back-link">← Back to Games Arena</a>
+    <h1 style="margin:0 0 6px;">Memory Match</h1>
+    <p class="muted" style="margin:0;">Match all 8 pairs in as few moves as possible.</p>
+
+    <div class="mem-hud">
+      <div><small class="muted">Moves</small><b id="moves">0</b></div>
+      <div><small class="muted">Matched</small><b id="pairs" style="color:#10b981">0 / 8</b></div>
+      <div><small class="muted">Best Record</small><b id="bestMem" style="color:#00e5ff">—</b></div>
+    </div>
+
+    <div class="mem-grid" id="grid"></div>
+    <button class="btn" id="restartBtn" type="button">↻ Shuffle & Restart</button>
+  </div>
+</main>
+<script src="/assets/js/layout.js"></script>
+<script>
+  const ICONS = ['🎮','🏆','♟️','🚀','⚡','🔥','🎯','💎'];
+  let deck = [], open = [], moves = 0, matched = 0, lock = false;
+  let bestMem = Number(localStorage.getItem('abir_mem_best') || 0);
+  if (bestMem) document.getElementById('bestMem').textContent = bestMem + ' moves';
+
+  function init() {
+    deck = [...ICONS, ...ICONS].sort(() => Math.random() - 0.5);
+    open = []; moves = 0; matched = 0; lock = false;
+    document.getElementById('moves').textContent = '0';
+    document.getElementById('pairs').textContent = '0 / 8';
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+
+    deck.forEach((icon, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'm-card';
+      btn.innerHTML = `<div class="m-face m-front">?</div><div class="m-face m-back">${icon}</div>`;
+      btn.onclick = () => {
+        if (lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+        btn.classList.add('flipped');
+        open.push({ idx, icon, btn });
+        if (open.length === 2) {
+          moves++;
+          document.getElementById('moves').textContent = moves;
+          const [a, b] = open;
+          if (a.icon === b.icon) {
+            a.btn.classList.add('matched');
+            b.btn.classList.add('matched');
+            open = [];
+            matched++;
+            document.getElementById('pairs').textContent = matched + ' / 8';
+            if (matched === 8) {
+              if (!bestMem || moves < bestMem) {
+                bestMem = moves;
+                localStorage.setItem('abir_mem_best', String(bestMem));
+                document.getElementById('bestMem').textContent = bestMem + ' moves';
+              }
+              if (window.showToast) window.showToast(`🎉 Cleared in ${moves} moves!`);
+            }
+          } else {
+            lock = true;
+            setTimeout(() => {
+              a.btn.classList.remove('flipped');
+              b.btn.classList.remove('flipped');
+              open = [];
+              lock = false;
+            }, 680);
+          }
+        }
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  document.getElementById('restartBtn').onclick = init;
+  init();
+</script>
+</body>
+</html>

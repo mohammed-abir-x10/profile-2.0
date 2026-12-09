@@ -1,1 +1,154 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tic Tac Toe</title><link rel="stylesheet" href="/assets/css/base.css"><style>.board{display:grid;grid-template-columns:repeat(3,minmax(80px,120px));gap:8px;margin:22px 0}.cell{height:100px;background:#222638;border:1px solid #454b66;border-radius:12px;color:white;font-size:2.5rem;cursor:pointer}</style></head><body data-page="games"><main><h1>Tic Tac Toe</h1><p id="status">X's turn</p><div class="board" id="board"></div><button class="btn" id="reset">New game</button></main><script src="/assets/js/layout.js"></script><script>let cells=Array(9).fill(''),turn='X',done=false;const b=document.getElementById('board'),s=document.getElementById('status');function draw(){b.innerHTML='';cells.forEach((v,i)=>{let x=document.createElement('button');x.className='cell';x.textContent=v;x.onclick=()=>move(i);b.append(x)})}function move(i){if(done||cells[i])return;cells[i]=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let win=wins.some(a=>a.every(n=>cells[n]===turn));draw();if(win){s.textContent=turn+' wins!';done=true}else if(cells.every(Boolean)){s.textContent='Draw!';done=true}else{turn=turn==='X'?'O':'X';s.textContent=turn+"'s turn"}}document.getElementById('reset').onclick=()=>{cells=Array(9).fill('');turn='X';done=false;s.textContent="X's turn";draw()};draw();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tic Tac Toe | ABIR</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .ttt-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+    .ttt-modes { display: flex; justify-content: center; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+    .ttt-scores {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0;
+    }
+    .ttt-score-box {
+      background: var(--card-clr); border: 1px solid var(--line-clr); border-radius: 12px; padding: 10px;
+    }
+    .ttt-score-box b { display: block; font-size: 1.4rem; margin-top: 2px; }
+    .board {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      max-width: 340px; margin: 22px auto;
+    }
+    .cell {
+      aspect-ratio: 1; background: linear-gradient(145deg, #1e2336, #141826);
+      border: 1px solid #383e59; border-radius: 16px; color: white;
+      font-size: 2.8rem; font-weight: 800; cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s;
+    }
+    .cell:hover:not(:disabled) { transform: scale(1.04); border-color: var(--accent-clr); }
+    .cell.x { color: #7c75ff; text-shadow: 0 0 18px rgba(124, 117, 255, 0.55); }
+    .cell.o { color: #00e5ff; text-shadow: 0 0 18px rgba(0, 229, 255, 0.55); }
+    .cell.win {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(108, 99, 255, 0.28));
+      border-color: #10b981; transform: scale(1.06);
+    }
+  </style>
+</head>
+<body data-page="games">
+<main>
+  <div class="ttt-wrap">
+    <a href="/games" class="back-link">← Back to Games Arena</a>
+    <h1 style="margin:0 0 6px;">Tic Tac Toe</h1>
+    <p class="muted" id="status" style="font-weight:600;color:#c8c9ff;">X's turn</p>
+
+    <div class="ttt-modes">
+      <button class="btn small" id="modeAi" type="button">🤖 Vs Smart AI</button>
+      <button class="btn small ghost" id="mode2p" type="button">👥 2 Players</button>
+    </div>
+
+    <div class="ttt-scores">
+      <div class="ttt-score-box"><small class="muted">Player X</small><b id="scoreX" style="color:#7c75ff">0</b></div>
+      <div class="ttt-score-box"><small class="muted">Draws</small><b id="scoreD">0</b></div>
+      <div class="ttt-score-box"><small class="muted" id="oLabel">AI (O)</small><b id="scoreO" style="color:#00e5ff">0</b></div>
+    </div>
+
+    <div class="board" id="board"></div>
+    <button class="btn" id="reset" type="button">New Round</button>
+  </div>
+</main>
+<script src="/assets/js/layout.js"></script>
+<script>
+  let cells = Array(9).fill(''), turn = 'X', done = false, vsAi = true, winLine = [];
+  let scores = { X: 0, O: 0, D: 0 };
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const b = document.getElementById('board'), s = document.getElementById('status');
+
+  function checkWinner(boardState) {
+    for (const line of wins) {
+      const [a, c, d] = line;
+      if (boardState[a] && boardState[a] === boardState[c] && boardState[a] === boardState[d]) {
+        return { winner: boardState[a], line };
+      }
+    }
+    if (boardState.every(Boolean)) return { winner: 'D', line: [] };
+    return null;
+  }
+
+  function aiPick() {
+    // 1. Win if possible, 2. Block X, 3. Take center, 4. Random open
+    for (const mark of ['O', 'X']) {
+      for (let i = 0; i < 9; i++) {
+        if (!cells[i]) {
+          const copy = [...cells]; copy[i] = mark;
+          if (checkWinner(copy)?.winner === mark) return i;
+        }
+      }
+    }
+    if (!cells[4]) return 4;
+    const open = cells.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    return open[Math.floor(Math.random() * open.length)];
+  }
+
+  function draw() {
+    b.innerHTML = '';
+    cells.forEach((v, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'cell' + (v ? ' ' + v.toLowerCase() : '') + (winLine.includes(i) ? ' win' : '');
+      btn.textContent = v;
+      btn.disabled = done || Boolean(v) || (vsAi && turn === 'O');
+      btn.onclick = () => move(i);
+      b.append(btn);
+    });
+  }
+
+  function move(i) {
+    if (done || cells[i]) return;
+    cells[i] = turn;
+    const res = checkWinner(cells);
+    if (res) {
+      done = true;
+      winLine = res.line;
+      if (res.winner === 'D') {
+        scores.D++; document.getElementById('scoreD').textContent = scores.D;
+        s.textContent = "It's a Draw!";
+      } else {
+        scores[res.winner]++;
+        document.getElementById('score' + res.winner).textContent = scores[res.winner];
+        s.textContent = (vsAi && res.winner === 'O' ? 'AI (O)' : 'Player ' + res.winner) + ' wins!';
+      }
+      draw();
+      return;
+    }
+    turn = turn === 'X' ? 'O' : 'X';
+    s.textContent = vsAi && turn === 'O' ? 'AI is thinking...' : `${turn}'s turn`;
+    draw();
+    if (vsAi && turn === 'O' && !done) {
+      setTimeout(() => move(aiPick()), 320);
+    }
+  }
+
+  function resetRound() {
+    cells = Array(9).fill(''); turn = 'X'; done = false; winLine = [];
+    s.textContent = "X's turn";
+    draw();
+  }
+
+  document.getElementById('modeAi').onclick = () => {
+    vsAi = true;
+    document.getElementById('modeAi').classList.remove('ghost');
+    document.getElementById('mode2p').classList.add('ghost');
+    document.getElementById('oLabel').textContent = 'AI (O)';
+    resetRound();
+  };
+  document.getElementById('mode2p').onclick = () => {
+    vsAi = false;
+    document.getElementById('mode2p').classList.remove('ghost');
+    document.getElementById('modeAi').classList.add('ghost');
+    document.getElementById('oLabel').textContent = 'Player O';
+    resetRound();
+  };
+  document.getElementById('reset').onclick = resetRound;
+  draw();
+</script>
+</body>
+</html>

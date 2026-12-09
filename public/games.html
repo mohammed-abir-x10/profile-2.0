@@ -1,6 +1,74 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Games | Abir</title><link rel="stylesheet" href="/assets/css/base.css"></head><body data-page="games"><main><h1>Games Arena</h1><p class="muted">Choose a game and play.</p><div class="feature-grid">
-<a class="feature-card" href="/chess"><div class="emoji">♟️</div><h3>Chess</h3><p>Chess game area.</p></a>
-<a class="feature-card" href="/tic-tac-toe"><div class="emoji">⭕</div><h3>Tic Tac Toe</h3><p>Challenge yourself.</p></a>
-<a class="feature-card" href="#" aria-disabled="true"><div class="emoji">🐍</div><h3>Snake</h3><p>Coming soon.</p></a>
-<a class="feature-card" href="#" aria-disabled="true"><div class="emoji">🧠</div><h3>Memory Game</h3><p>Coming soon.</p></a>
-</div></main><script src="/assets/js/layout.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Games Arena | ABIR</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .games-hero {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 24px;
+    }
+    .games-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: 0 0 6px; letter-spacing: -0.03em; }
+    .score-pill {
+      padding: 8px 16px; border-radius: 999px; background: rgba(108, 99, 255, 0.16);
+      border: 1px solid rgba(108, 99, 255, 0.35); font-size: 0.85rem; font-weight: 600; color: #d5d3ff;
+    }
+    .game-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px; margin-top: 12px;
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    .game-badge.multi {
+      background: rgba(0, 229, 255, 0.14); color: #7ceeff; border-color: rgba(0, 229, 255, 0.32);
+    }
+  </style>
+</head>
+<body data-page="games">
+<main>
+  <div class="games-hero">
+    <div>
+      <p class="eyebrow">ABIR ARCADE • PLAY INSTANTLY</p>
+      <h1>Games Arena</h1>
+      <p class="muted" style="margin:0;">Smooth browser games with AI opponents, online rooms, and high-score tracking.</p>
+    </div>
+    <div class="score-pill" id="arcadeStats">🏆 Snake Best: <span id="bestSnake">0</span> · 🧠 Memory Best: <span id="bestMem">—</span></div>
+  </div>
+
+  <div class="feature-grid">
+    <a class="feature-card" href="/chess">
+      <div class="emoji">♟️</div>
+      <h3>Chess Arena</h3>
+      <p>Play vs Smart AI, Same Device, or Online Friend with room codes.</p>
+      <span class="game-badge multi">AI + Online Multiplayer</span>
+    </a>
+    <a class="feature-card" href="/tic-tac-toe">
+      <div class="emoji">⭕</div>
+      <h3>Tic Tac Toe</h3>
+      <p>Play against Unbeatable AI or challenge a friend with win streaks.</p>
+      <span class="game-badge">Vs AI & 2-Player</span>
+    </a>
+    <a class="feature-card" href="/snake">
+      <div class="emoji">🐍</div>
+      <h3>Neon Snake</h3>
+      <p>Smooth arcade snake with speed modes, touch controls & high score.</p>
+      <span class="game-badge">Playable Now</span>
+    </a>
+    <a class="feature-card" href="/memory">
+      <div class="emoji">🧠</div>
+      <h3>Memory Match</h3>
+      <p>3D card flip puzzle with timer, combo streaks, and best move record.</p>
+      <span class="game-badge">Playable Now</span>
+    </a>
+  </div>
+</main>
+<script src="/assets/js/layout.js"></script>
+<script>
+  const sb = localStorage.getItem('abir_snake_best') || '0';
+  const mb = localStorage.getItem('abir_mem_best');
+  document.getElementById('bestSnake').textContent = sb;
+  if (mb) document.getElementById('bestMem').textContent = mb + ' moves';
+</script>
+</body>
+</html>
