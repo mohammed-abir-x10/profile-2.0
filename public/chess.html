@@ -1,35 +1,28 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chess Arena | ABIR</title><link rel="stylesheet" href="/assets/css/base.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess Arena | ABIR</title><link rel="stylesheet" href="/assets/css/base.css"></head>
 <body data-page="games">
 <main class="chess-page">
-  <div class="chess-heading"><div><p class="eyebrow">GAMES ARENA</p><h1>Chess Arena</h1><p class="muted">Play a quick match, challenge a friend, or create an online room.</p></div><a class="btn ghost" href="/games">← All games</a></div>
+  <section class="chess-heading"><div><p class="eyebrow">ABIR GAMING • GAMES ARENA</p><h1>Chess Arena</h1><p class="muted">Think. Plan. Checkmate.</p></div><a class="btn ghost" href="/games">← All games</a></section>
   <section id="modePicker" class="chess-mode-grid">
-    <button class="mode-card" data-mode="ai"><span class="mode-icon">♟</span><b>Play vs AI</b><small>Choose a difficulty and play against the computer.</small></button>
-    <button class="mode-card" data-mode="local"><span class="mode-icon">♙♟</span><b>Same Device</b><small>Two players, one board, take turns.</small></button>
-    <button class="mode-card" data-mode="online"><span class="mode-icon">♔♚</span><b>Online Friend</b><small>Create a room or join a friend using a room code.</small></button>
+    <button class="mode-card" data-mode="ai"><span class="mode-icon">♟</span><b>Play vs AI</b><small>Challenge the computer and choose your difficulty.</small><span class="mode-cta">Choose AI <span>→</span></span></button>
+    <button class="mode-card" data-mode="local"><span class="mode-icon">♙♟</span><b>Same Device</b><small>Two players, one board. Take turns locally.</small><span class="mode-cta">Play locally <span>→</span></span></button>
+    <button class="mode-card" data-mode="online"><span class="mode-icon">♔♚</span><b>Online Friend</b><small>Create a room or join a friend using a room code.</small><span class="mode-cta">Play online <span>→</span></span></button>
   </section>
   <section id="gamePanel" class="chess-layout" hidden>
     <div class="chess-main card">
-      <div class="chess-game-top"><div><span class="eyebrow" id="modeLabel">MATCH</span><h2 id="gameTitle">Chess</h2></div><button id="changeMode" class="btn ghost small">Change mode</button></div>
-      <div id="onlineTools" class="online-tools" hidden>
-        <button id="createRoom" class="btn">Create room</button>
-        <div class="join-row"><input id="roomCode" maxlength="8" placeholder="Enter room code" aria-label="Room code"><button id="joinRoom" class="btn ghost">Join</button></div>
-        <p id="roomInfo" class="muted">Online play requires you to log in first.</p>
-      </div>
-      <div class="player-strip"><div class="player-avatar">♔</div><div><b id="topPlayer">Black</b><small id="topMeta">Opponent</small></div><span id="topTurn" class="turn-pill">Waiting</span></div>
+      <div class="chess-game-top"><div><p class="eyebrow" id="modeLabel">MATCH</p><h2 id="gameTitle">Chess</h2></div><button id="changeMode" class="btn ghost small">Change mode</button></div>
+      <div id="onlineTools" class="online-tools" hidden><div class="online-intro"><b>Online room</b><span class="muted">Create a room and share its code, or join a friend.</span></div><div class="online-controls"><button id="createRoom" class="btn">＋ Create room</button><div class="join-row"><input id="roomCode" maxlength="8" placeholder="Room code" aria-label="Room code"><button id="joinRoom" class="btn ghost">Join</button></div></div><p id="roomInfo" class="muted">Log in to play online.</p></div>
+      <div class="player-strip"><div class="player-avatar">♚</div><div><b id="topPlayer">Black</b><small id="topMeta">Opponent</small></div><span id="topTurn" class="turn-pill">Waiting</span></div>
       <div id="chessBoard" class="chess-board" aria-label="Interactive chessboard"></div>
-      <div class="player-strip"><div class="player-avatar">♙</div><div><b id="bottomPlayer">White</b><small id="bottomMeta">You</small></div><span id="bottomTurn" class="turn-pill">White to move</span></div>
+      <div class="player-strip"><div class="player-avatar">♔</div><div><b id="bottomPlayer">White</b><small id="bottomMeta">You</small></div><span id="bottomTurn" class="turn-pill">White to move</span></div>
       <p id="gameStatus" class="game-status" aria-live="polite">Choose a game mode to begin.</p>
       <div class="chess-actions"><button id="undoMove" class="btn ghost">↶ Undo</button><button id="flipBoard" class="btn ghost">⇅ Flip board</button><button id="newGame" class="btn">New game</button></div>
     </div>
     <aside class="chess-side">
-      <div id="aiSettings" class="card" hidden><h3>AI difficulty</h3><select id="aiLevel"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select><p class="muted">The computer chooses legal moves and evaluates material and board position.</p></div>
-      <div class="card"><h3>Captured pieces</h3><p class="muted">Black lost <span id="blackCaptured">—</span></p><p class="muted">White lost <span id="whiteCaptured">—</span></p></div>
+      <div id="aiSettings" class="card" hidden><h3>Opponent settings</h3><label for="aiLevel" class="muted">AI difficulty</label><select id="aiLevel"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></div>
       <div class="card"><h3>Move history</h3><ol id="moveHistory" class="move-history"><li class="muted">Moves will appear here.</li></ol></div>
+      <div class="card"><h3>Captured pieces</h3><p class="muted">Black lost <span id="blackCaptured">—</span></p><p class="muted">White lost <span id="whiteCaptured">—</span></p></div>
       <div id="promotionBox" class="card" hidden><h3>Promote pawn</h3><div class="promotion-options"><button data-promotion="q">Queen</button><button data-promotion="r">Rook</button><button data-promotion="b">Bishop</button><button data-promotion="n">Knight</button></div></div>
     </aside>
   </section>

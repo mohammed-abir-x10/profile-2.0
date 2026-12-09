@@ -325,3 +325,94 @@ main{max-width:1200px;margin:auto;padding:clamp(20px,4vw,48px)}
 .move-history li{padding:4px 0}.online-tools{display:grid;gap:10px;margin-bottom:14px}.join-row{display:flex;gap:8px}.join-row input{min-width:0}.promotion-options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.promotion-options button{padding:9px;border:1px solid var(--line-clr);border-radius:8px;background:var(--hover-clr);color:var(--text-clr);cursor:pointer}
 @media(max-width:900px){.chess-layout{grid-template-columns:1fr}.chess-side{grid-template-columns:repeat(2,minmax(0,1fr))}.chess-board{width:min(100%,620px)}}
 @media(max-width:650px){.chess-mode-grid{grid-template-columns:1fr}.mode-card{min-height:0}.chess-heading{align-items:flex-start;flex-direction:column}.chess-side{grid-template-columns:1fr}.chess-board{border-width:5px}.chess-square{font-size:clamp(1.45rem,9vw,2.8rem)}}
+
+
+/* Chess Arena UI refinement — overrides legacy page defaults */
+[hidden]{display:none!important}
+.chess-page{max-width:1440px;padding-top:clamp(28px,4vw,58px)}
+.chess-heading{margin:0 0 30px;align-items:flex-end}
+.chess-heading h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.04em;margin:0 0 8px}
+.chess-heading .muted{margin:0;font-size:1rem}
+.chess-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.mode-card{position:relative;min-height:235px;text-align:left;padding:26px;border:1px solid #343950;border-radius:20px;background:radial-gradient(circle at 100% 0%,#34336a55,transparent 42%),linear-gradient(145deg,#202438,#151827);color:var(--text-clr);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:13px;transition:transform .22s,border-color .22s,box-shadow .22s}
+.mode-card:hover{transform:translateY(-5px);border-color:#8b7cff;box-shadow:0 18px 48px #0006}
+.mode-icon{width:52px;height:52px;border-radius:15px;background:#6e52ff22;color:#c9baff;display:grid;place-items:center;font-size:2rem}
+.mode-card b{font-size:1.18rem}.mode-card small{color:var(--secondary-text-clr);font-size:.9rem;line-height:1.65;max-width:30ch}
+.mode-cta{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;color:#c9baff;font-size:.88rem;font-weight:700}
+.chess-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;margin-top:18px}
+.chess-main{padding:clamp(14px,2vw,26px);border-radius:22px;background:linear-gradient(145deg,#1d2133,#151827);border-color:#343950}
+.chess-game-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chess-game-top h2{margin:0;font-size:1.55rem}
+.chess-board{width:min(100%,700px);aspect-ratio:1;margin:16px auto;border:8px solid #252a3b;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));box-shadow:0 20px 55px #0008}
+.chess-square{border:0;border-radius:0;aspect-ratio:1;display:grid;place-items:center;padding:0;position:relative;cursor:pointer;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(1.35rem,4.1vw,3.5rem);line-height:1;transition:filter .12s}
+.chess-square.light{background:#eee5d0;color:#20202a}.chess-square.dark{background:#78917d;color:#20202a}
+.chess-square:hover{filter:brightness(1.1)}.chess-square.selected{box-shadow:inset 0 0 0 5px #f4ce58}
+.chess-square.legal:after{content:"";width:23%;height:23%;border-radius:50%;background:#142b22;opacity:.55;position:absolute}
+.chess-square.capture:after{content:"";position:absolute;inset:4px;border:5px solid #e6a34b;border-radius:50%;opacity:.9}
+.chess-square.last{background-image:linear-gradient(#f5d65a55,#f5d65a55)}
+.chess-square .coord{position:absolute;font:600 10px/1 Poppins,sans-serif;left:4px;top:4px;opacity:.7}
+.player-strip{display:flex;align-items:center;gap:12px;padding:12px 15px;background:#121624;border:1px solid #343950;border-radius:14px;max-width:700px;margin:auto}
+.player-avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#5744b8,#282d48);display:grid;place-items:center;font-size:1.7rem}
+.player-strip small{display:block;color:var(--secondary-text-clr);font-size:.75rem}
+.turn-pill{margin-left:auto;border-radius:30px;padding:6px 11px;background:#302b55;color:#d3c8ff;font-size:.75rem}
+.game-status{min-height:24px;text-align:center;color:#c8c9ff;font-weight:600;margin:16px 0 10px}
+.chess-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.chess-side{display:grid;gap:14px}.chess-side .card{border-radius:17px;background:linear-gradient(145deg,#1e2234,#151827);border-color:#343950}
+.chess-side h3{margin:0 0 14px}.chess-side select{box-sizing:border-box;width:100%;margin-top:8px;padding:11px;border:1px solid #424761;border-radius:9px;background:#111522;color:var(--text-clr);font:inherit}
+.move-history{padding-left:22px;max-height:300px;overflow:auto;color:var(--secondary-text-clr)}.move-history li{padding:5px 0}
+.online-tools{padding:14px;margin-bottom:15px;border:1px solid #393d58;border-radius:14px;background:#111522;gap:10px}
+.online-intro{display:flex;flex-direction:column;gap:4px}.online-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.join-row{display:flex;gap:7px}.join-row input{box-sizing:border-box;min-width:0;width:100%;padding:10px;border:1px solid #424761;border-radius:9px;background:#0e1220;color:white}
+.online-tools .muted{margin:0;font-size:.82rem}
+.promotion-options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.promotion-options button{padding:9px;border:1px solid var(--line-clr);border-radius:8px;background:var(--hover-clr);color:var(--text-clr);cursor:pointer}
+@media(max-width:1000px){.chess-layout{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:800px){.chess-layout{grid-template-columns:1fr}.chess-side{grid-template-columns:repeat(2,minmax(0,1fr))}.chess-board{width:min(100%,620px)}}
+@media(max-width:650px){.chess-mode-grid{grid-template-columns:1fr}.mode-card{min-height:190px}.chess-heading{align-items:flex-start;flex-direction:column}.chess-side{grid-template-columns:1fr}.chess-board{border-width:5px}.chess-square{font-size:clamp(1.4rem,9vw,2.8rem)}.online-controls{grid-template-columns:1fr}}
+
+
+/* Esports hub and publisher */
+.esports-page,.esports-admin-page{max-width:1320px}
+.esports-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:8px 0 28px}
+.esports-heading h1{font-size:clamp(2rem,4vw,2.7rem);margin:0 0 8px;letter-spacing:-.035em}
+.esports-heading .muted{margin:0}
+.publish-btn{white-space:nowrap;padding:12px 18px;border-radius:10px;font-weight:700}
+.esports-tabs{margin:26px 0}
+.esports-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.esports-card{padding:20px;background:linear-gradient(145deg,#202438,#151827);border-color:#363b54;min-width:0}
+.result-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.result-card-top time{font-size:.78rem;color:var(--secondary-text-clr)}
+.result-tag{font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:30px;background:#34305c;color:#d6caff}
+.result-tag.scrim{background:#193d42;color:#a9eeee}
+.esports-card h3{font-size:1.2rem;margin:8px 0 12px}
+.esports-card p{line-height:1.55;margin:8px 0}
+.esports-card .result-media{display:block;width:100%;max-height:400px;object-fit:contain;background:#0e111c;border:1px solid #343950}
+.highlight-label{margin:16px 0 0;color:#d3bdff;font-size:.85rem;font-weight:700}
+.download-link{font-size:.85rem;font-weight:600;text-decoration:none}
+.empty-results{grid-column:1/-1;text-align:center;padding:54px 20px;border:1px dashed #3b4058;border-radius:18px;background:#171b29}
+.empty-results>span{font-size:2.5rem}.empty-results h3{margin:10px 0 5px}.empty-results p{color:var(--secondary-text-clr);margin:0}
+.back-link{display:inline-block;margin:0 0 20px;text-decoration:none;color:#c8c4ff}
+.admin-publish-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.publish-form{padding:clamp(18px,3vw,30px);border-radius:18px;border-color:#383d56;background:linear-gradient(145deg,#202438,#151827)}
+.publish-section-title{display:flex;align-items:center;gap:12px;margin:4px 0 20px}
+.publish-section-title>span{width:34px;height:34px;border-radius:10px;background:#5e4acb33;color:#c7baff;display:grid;place-items:center;font-weight:800}
+.publish-section-title b,.publish-section-title small{display:block}.publish-section-title small{font-size:.8rem;color:var(--secondary-text-clr);margin-top:3px}
+.form-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.publish-form input,.publish-form textarea,.publish-form select{border-radius:9px;padding:12px;border-color:#424761;background:#111522}
+.publish-form input[type=file]{font-size:.84rem}
+.publish-message{min-height:22px;color:#c8c9ff}
+.publish-submit{width:100%;padding:13px;font-weight:700;border-radius:10px}
+.publish-help{display:grid;gap:14px}.publish-help .card{border-radius:16px;background:linear-gradient(145deg,#202438,#151827);border-color:#363b54}
+.publish-help h3{margin:8px 0 12px}.publish-help p{color:var(--secondary-text-clr);font-size:.88rem;line-height:1.6;margin:8px 0}
+.help-icon{font-size:2rem}
+.published-admin{margin-top:36px}.published-admin h2{font-size:1.3rem}
+@media(max-width:850px){.admin-publish-layout{grid-template-columns:1fr}.publish-help{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.esports-heading{align-items:flex-start;flex-direction:column}.form-two,.publish-help{grid-template-columns:1fr}.result-card-top{align-items:flex-start;flex-direction:column}}
+
+.admin-result-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0}.admin-result-row p{margin:5px 0}.admin-result-row a{font-size:.85rem;margin-right:12px}
+@media(max-width:560px){.admin-result-row{align-items:flex-start;flex-direction:column}}
+
+/* Esports team page */
+.team-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,42px);margin:8px 0 30px;border:1px solid #343950;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 90% 10%,#6048d544,transparent 35%),linear-gradient(115deg,#202438,#111522 75%);box-shadow:0 20px 60px #0003}
+.team-brand{display:flex;align-items:center;gap:18px;min-width:0}.team-logo{width:76px;height:76px;flex:0 0 76px;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:#292e45;border:1px solid #555078;font-size:2rem}.team-logo img{width:100%;height:100%;object-fit:contain;background:#111522}.team-brand h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 6px;letter-spacing:-.035em}.team-brand p{margin:0}.team-hero-actions{display:flex;gap:10px;flex-wrap:wrap}.team-admin{margin:0 0 34px;padding:clamp(16px,3vw,28px);border-radius:20px;border-color:#5545a0;background:linear-gradient(145deg,#211e3b,#171a29)}.team-admin-heading,.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:20px}.team-admin-heading h2,.section-heading h2{margin:0 0 5px}.team-admin-heading p,.section-heading p{margin:0}.team-admin-grid{display:grid;grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);gap:16px}.team-editor{padding:18px;border-radius:14px;border:1px solid #3b4059;background:#151927;display:grid;gap:12px;align-content:start}.team-editor h3{margin:0 0 4px}.team-editor label{display:grid;gap:6px;font-size:.88rem;color:#d9d9e8}.team-editor input:not([type=checkbox]),.team-editor textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #41465f;border-radius:9px;background:#101421;color:var(--text-clr);font:inherit}.team-editor input[type=file]{font-size:.8rem}.team-editor .form-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.private-fields{display:grid;gap:10px;padding:13px;border:1px dashed #7864d2;border-radius:10px;background:#30264b33}.private-fields>b{font-size:.82rem;color:#c8baff}.active-toggle{display:flex!important;align-items:center;gap:9px!important}.form-actions{display:flex;gap:8px}.roster-section,.results-section{margin:34px 0}.roster-count{font-size:.72rem;letter-spacing:.13em;color:#c5baff;border:1px solid #4d447b;padding:8px 12px;border-radius:30px;white-space:nowrap}.roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:15px}.roster-card{display:flex;gap:14px;padding:16px;border:1px solid #363b54;border-radius:16px;background:linear-gradient(145deg,#202438,#151827);min-width:0}.roster-photo{width:76px;height:90px;flex:0 0 76px;border-radius:12px;overflow:hidden;background:#2b3046;display:grid;place-items:center;font-size:1.8rem}.roster-photo img{width:100%;height:100%;object-fit:cover}.roster-info{min-width:0}.roster-role{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:#b7aaff;font-weight:800}.roster-info h3{margin:4px 0;font-size:1.1rem;overflow-wrap:anywhere}.roster-info p{margin:0 0 9px;color:var(--secondary-text-clr);font-size:.87rem}.roster-uid{font-size:.8rem;color:#c8c9ff;overflow-wrap:anywhere}.private-info{display:grid;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid #3d4258;font-size:.76rem;color:#c6c8d8;overflow-wrap:anywhere}.private-info>b{color:#d0c5ff}.roster-admin-actions{display:flex;gap:7px;margin-top:5px}.results-section{padding-top:24px;border-top:1px solid #30354a}
+@media(max-width:850px){.team-admin-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.team-hero,.team-admin-heading,.section-heading{align-items:flex-start;flex-direction:column}.team-brand{align-items:flex-start}.team-logo{width:62px;height:62px;flex-basis:62px;border-radius:14px}.team-editor .form-two{grid-template-columns:1fr}.roster-grid{grid-template-columns:1fr}}

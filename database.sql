@@ -80,3 +80,26 @@ CREATE TABLE IF NOT EXISTS chess_rooms (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS chess_rooms_updated ON chess_rooms(updated_at DESC);
+
+-- Esports team identity and roster. Safe to run more than once.
+CREATE TABLE IF NOT EXISTS esports_team_settings (
+  id INT PRIMARY KEY CHECK (id=1),
+  team_name VARCHAR(100) NOT NULL,
+  logo_url TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS esports_roster (
+  id SERIAL PRIMARY KEY,
+  real_name VARCHAR(100) NOT NULL,
+  in_game_name VARCHAR(60) NOT NULL,
+  uid VARCHAR(50) NOT NULL,
+  member_role VARCHAR(60) NOT NULL DEFAULT 'Player',
+  photo_url TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  contact_email VARCHAR(120),
+  contact_phone VARCHAR(40),
+  private_notes VARCHAR(1000),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS esports_roster_active ON esports_roster(is_active, created_at);

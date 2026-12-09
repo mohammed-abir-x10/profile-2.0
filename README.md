@@ -30,3 +30,7 @@ The navbar now links to Games, Esports, Image Generator and Dashboard. Admins ca
 Password recovery requires the Resend settings above. Without them, the request endpoint returns a configuration error rather than silently pretending an email was sent.
 
 Chess currently provides a movable board practice mode only; legal chess rules/checkmate validation are not implemented. Tic Tac Toe is playable.
+
+## Esports team profile and roster update
+
+After deploying this version, run the latest `database.sql` in Neon SQL Editor (it uses `CREATE TABLE IF NOT EXISTS`, so it is safe to run again). Then open `/esports` while logged in as the admin. The admin-only panel lets you set the team name/logo and manage roster members. Public visitors see only active members' photos, in-game names, real names and UIDs. Contact email, phone and private notes are returned only to authenticated admin sessions. Team logos and roster photos use the existing Vercel Blob upload endpoint and are limited to 4 MB each.
