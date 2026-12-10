@@ -118,6 +118,79 @@
       font-size: 0.8rem;
       font-weight: 700;
     }
+  
+    /* Refined Free Fire results scoreboard */
+    .ff-p-top {
+      grid-template-columns: minmax(0, 1fr) 48px 54px 48px;
+      gap: 5px;
+    }
+    .ff-p-heading {
+      padding: 5px 8px;
+      color: #171717;
+      font-size: .78rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: .04em;
+    }
+    .ff-p-row {
+      grid-template-columns: 34px minmax(0, 1fr) 48px 54px 48px;
+      gap: 5px;
+    }
+    .ff-p-team-cell {
+      min-width: 0;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 9px;
+      background: linear-gradient(100deg, #ffc72c, #f0ad00);
+      color: #111215;
+      transform: skewX(-8deg);
+      overflow: hidden;
+    }
+    .ff-p-team-logo, .ff-p-team-logo-fallback {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: grid;
+      place-items: center;
+      object-fit: contain;
+      border-radius: 6px;
+      background: rgba(20, 22, 27, .12);
+      transform: skewX(8deg);
+    }
+    .ff-p-team-logo-fallback { font-size: 18px; }
+    .ff-p-team-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: .88rem;
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      transform: skewX(8deg);
+    }
+    .esports-result-text { margin: 12px 0 0; }
+    .esports-result-actions { margin-top: 10px; }
+    .esports-card .result-media {
+      display: block;
+      width: 100%;
+      max-height: 400px;
+      margin-top: 12px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0e111c;
+      border: 1px solid #343950;
+    }
+    @media (max-width: 420px) {
+      .ff-p-top { grid-template-columns: minmax(0, 1fr) 38px 44px 38px; gap: 3px; }
+      .ff-p-row { grid-template-columns: 28px minmax(0, 1fr) 38px 44px 38px; gap: 3px; }
+      .ff-p-team-cell { gap: 5px; padding: 4px 5px; }
+      .ff-p-team-logo, .ff-p-team-logo-fallback { width: 23px; height: 23px; flex-basis: 23px; }
+      .ff-p-team-name { font-size: .72rem; }
+      .ff-p-num { font-size: .82rem; }
+    }
   </style>
 </head>
 <body data-page="esports">

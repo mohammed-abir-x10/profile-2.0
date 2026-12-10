@@ -77,7 +77,6 @@ function renderResults() {
   results.innerHTML = rows.length ? rows.map(x => {
     const n = parseFallbackNumbers(x);
     const focusTeam = x.team_name || team.team_name || 'ASHBORNE !!';
-    const tag = focusTeam.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || 'ASH';
     return `
       <article class="feature-card esports-card">
         <div class="result-card-top">
@@ -88,25 +87,27 @@ function renderResults() {
         <p><b>Match:</b> ${esc(x.match_name)}</p>
         <div class="ff-parchment-card">
           <div class="ff-p-top">
-            <div style="font-weight:900;font-style:italic;font-size:0.78rem;padding-left:4px;">STANDINGS</div>
+            <div class="ff-p-heading">STANDINGS</div>
             <div class="ff-p-hdr">PLC</div>
             <div class="ff-p-hdr">ELIMS</div>
             <div class="ff-p-hdr">PTS</div>
           </div>
           <div class="ff-p-row">
             <div class="ff-p-rank"><span>${esc(n.rank ?? '—')}</span></div>
-            <div class="ff-p-tag"><span>${esc(tag)}</span></div>
-            <div class="ff-p-team"><span>${esc(focusTeam)}</span></div>
+            <div class="ff-p-team-cell">
+              ${team.logo_url ? `<img class="ff-p-team-logo" src="${esc(team.logo_url)}" alt="${esc(focusTeam)} logo" loading="lazy">` : '<span class="ff-p-team-logo-fallback">🏆</span>'}
+              <span class="ff-p-team-name">${esc(focusTeam)}</span>
+            </div>
             <div class="ff-p-num">${esc(n.plc ?? '—')}</div>
             <div class="ff-p-num">${esc(n.kills ?? '—')}</div>
             <div class="ff-p-num">${esc(n.pts ?? '—')}</div>
           </div>
         </div>
-        <p><b>Result:</b> ${esc(x.result)}</p>
+        ${x.result ? `<p class="esports-result-text"><b>Result:</b> ${esc(x.result)}</p>` : ''}
         ${isAdmin && x.slot_price ? `<div class="secret-slot-pill">🔒 Admin Only · Slot Price: ${esc(x.slot_price)}</div>` : ''}
-        ${isAdmin ? `<div style="margin-top:10px;"><a class="btn small ghost" href="/esports-admin">✏️ Edit in Admin</a></div>` : ''}
-        ${x.image_url ? `<a href="${esc(x.image_url)}" target="_blank" rel="noopener"><img class="result-media" src="${esc(x.image_url)}" alt="Scorecard image"></a><a class="download-link" href="${esc(x.image_url)}" download>↓ Download image</a>` : ''}
-        ${x.video_url ? `<div class="highlight-label">★ Match highlight</div><video class="result-media" controls preload="metadata" src="${esc(x.video_url)}"></video><a class="download-link" href="${esc(x.video_url)}" download>↓ Download highlight video</a>` : ''}
+        ${isAdmin ? `<div class="esports-result-actions"><a class="btn small ghost" href="/esports-admin">✏️ Edit in Admin</a></div>` : ''}
+        ${x.image_url ? `<img class="result-media" src="${esc(x.image_url)}" alt="Match result image" loading="lazy">` : ''}
+        ${x.video_url ? `<div class="highlight-label">★ Match highlight</div><video class="result-media" controls preload="metadata" src="${esc(x.video_url)}"></video>` : ''}
       </article>
     `;
   }).join('') : '<div class="empty-results"><span>🏆</span><h3>No results published yet</h3><p>Scrim and tournament results will appear here after an admin publishes them.</p></div>';
@@ -127,6 +128,8 @@ async function loadTeam() {
   members = d.members || [];
   isAdmin = !!d.isAdmin;
   renderTeam();
+  // Re-render result cards after team settings load so the saved logo appears beside the team name.
+  renderResults();
   if (isAdmin) {
     $('teamAdmin').hidden = false;
     $('teamNameInput').value = team.team_name || '';
