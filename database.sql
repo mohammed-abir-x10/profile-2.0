@@ -122,9 +122,13 @@ CREATE TABLE IF NOT EXISTS esports_scrim_finance (
   played_at DATE NOT NULL DEFAULT CURRENT_DATE,
   slot_price NUMERIC(12,2) NOT NULL CHECK (slot_price >= 0),
   slots_taken INT NOT NULL CHECK (slots_taken >= 0),
+  total_income NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (total_income >= 0),
   total_cost NUMERIC(14,2) GENERATED ALWAYS AS (slot_price * slots_taken) STORED,
   notes VARCHAR(500),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS esports_scrim_finance_date ON esports_scrim_finance(played_at DESC);
+
+-- Finance revenue/profit reporting migration (safe to run more than once).
+ALTER TABLE esports_scrim_finance ADD COLUMN IF NOT EXISTS total_income NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (total_income >= 0);

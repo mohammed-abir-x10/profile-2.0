@@ -44,28 +44,22 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       font-family: 'Arial Narrow', Impact, 'Segoe UI', sans-serif;
     }
-    .ff-p-top {
+    .ff-p-top, .ff-p-row {
       display: grid;
-      grid-template-columns: 1fr 48px 54px 48px;
+      grid-template-columns: 28px minmax(0, 1fr) repeat(5, minmax(27px, 36px));
       gap: 4px;
-      margin-bottom: 6px;
       align-items: center;
     }
-    .ff-p-hdr {
-      background: #ffb800;
-      color: #111215;
+    .ff-p-top { margin-bottom: 6px; }
+    .ff-p-heading {
+      grid-column: 1 / span 2;
+      padding: 5px 6px;
+      color: #171717;
+      font-size: .76rem;
       font-weight: 900;
       font-style: italic;
-      font-size: 0.72rem;
-      text-align: center;
-      padding: 4px 2px;
-      letter-spacing: 0.04em;
-    }
-    .ff-p-row {
-      display: grid;
-      grid-template-columns: 30px 24px 1fr 48px 54px 48px;
-      gap: 4px;
-      align-items: center;
+      letter-spacing: .03em;
+      white-space: nowrap;
     }
     .ff-p-rank {
       background: #14161b;
@@ -120,22 +114,6 @@
     }
   
     /* Refined Free Fire results scoreboard */
-    .ff-p-top {
-      grid-template-columns: minmax(0, 1fr) repeat(5, minmax(32px, 48px));
-      gap: 5px;
-    }
-    .ff-p-heading {
-      padding: 5px 8px;
-      color: #171717;
-      font-size: .78rem;
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: .04em;
-    }
-    .ff-p-row {
-      grid-template-columns: 34px minmax(0, 1fr) repeat(5, minmax(32px, 48px));
-      gap: 5px;
-    }
     .ff-p-team-cell {
       min-width: 0;
       min-height: 38px;
@@ -184,12 +162,17 @@
       border: 1px solid #343950;
     }
     @media (max-width: 420px) {
-      .ff-p-top { grid-template-columns: minmax(0, 1fr) 38px 44px 38px; gap: 3px; }
-      .ff-p-row { grid-template-columns: 28px minmax(0, 1fr) 38px 44px 38px; gap: 3px; }
-      .ff-p-team-cell { gap: 5px; padding: 4px 5px; }
-      .ff-p-team-logo, .ff-p-team-logo-fallback { width: 23px; height: 23px; flex-basis: 23px; }
-      .ff-p-team-name { font-size: .72rem; }
-      .ff-p-num { font-size: .82rem; }
+      .ff-parchment-card { padding: 9px; }
+      .ff-p-top, .ff-p-row {
+        grid-template-columns: 25px minmax(0, 1fr) repeat(5, minmax(24px, 29px));
+        gap: 2px;
+      }
+      .ff-p-heading { font-size: .68rem; padding: 4px 3px; }
+      .ff-p-hdr { font-size: .59rem; padding: 4px 1px; letter-spacing: 0; }
+      .ff-p-team-cell { gap: 4px; padding: 4px 4px; }
+      .ff-p-team-logo, .ff-p-team-logo-fallback { width: 21px; height: 21px; flex-basis: 21px; }
+      .ff-p-team-name { font-size: .66rem; }
+      .ff-p-num { font-size: .72rem; }
     }
   </style>
 </head>
@@ -219,7 +202,8 @@
     </div>
     <div class="ff-overall-panel" id="overallStats">
       <div class="ff-stat-card"><b id="statMatches">0</b><span>TOTAL GAMES</span></div>
-      <div class="ff-stat-card"><b id="statBooyahs" style="color:#10b981;">0</b><span>BOOYAHS / #1</span></div>
+      <div class="ff-stat-card"><b id="statBooyahs" style="color:#10b981;">0</b><span>BOOYAHS</span></div>
+      <div class="ff-stat-card"><b id="statTop1" style="color:#fbbf24;">0</b><span>TOP 1 FINISHES</span></div>
       <div class="ff-stat-card"><b id="statKills" style="color:#f43f5e;">0</b><span>TOTAL ELIMS</span></div>
       <div class="ff-stat-card"><b id="statPlc" style="color:#f59e0b;">0</b><span>TOTAL PLC</span></div>
       <div class="ff-stat-card"><b id="statPoints" style="color:#ffb800;">0</b><span>TOTAL PTS</span></div>

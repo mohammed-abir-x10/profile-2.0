@@ -28,11 +28,12 @@ function parseFallbackNumbers(x) {
 }
 
 function updateOverallCalculator(rows) {
-  let totalGames = 0, booyahs = 0, totalKills = 0, totalPoints = 0, totalPlc = 0, rankSum = 0, rankedMatches = 0;
+  let totalGames = 0, booyahs = 0, top1 = 0, totalKills = 0, totalPoints = 0, totalPlc = 0, rankSum = 0, rankedMatches = 0;
   rows.forEach(r => {
     const n = parseFallbackNumbers(r);
     totalGames += n.mp;
     booyahs += n.booyahCount;
+    if (n.rank === 1) top1++;
     if (n.kills != null) totalKills += n.kills;
     if (n.pts != null) totalPoints += n.pts;
     if (n.plc != null) totalPlc += n.plc;
@@ -41,6 +42,7 @@ function updateOverallCalculator(rows) {
   const winRate = totalGames > 0 ? Math.round((booyahs / totalGames) * 100) : 0;
   $('statMatches').textContent = String(totalGames);
   $('statBooyahs').textContent = String(booyahs);
+  if ($('statTop1')) $('statTop1').textContent = String(top1);
   $('statKills').textContent = String(totalKills);
   $('statPoints').textContent = String(totalPoints);
   if ($('statPlc')) $('statPlc').textContent = String(totalPlc);
@@ -118,7 +120,7 @@ function renderResults() {
 async function upload(file) {
   if (!file) return '';
   if (file.size > 4 * 1024 * 1024) throw Error(`${file.name} is larger than 4 MB.`);
-  const r = await fetch('/api/upload', { method: 'POST', body: file });
+  const r = await fetch('/api/upload', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream', 'X-Upload-Filename': encodeURIComponent(file.name) }, body: file });
   const d = await r.json();
   if (!r.ok) throw Error(d.error || 'Upload failed');
   return d.url;

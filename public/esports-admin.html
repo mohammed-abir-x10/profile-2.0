@@ -281,13 +281,14 @@
 
   <section class="published-admin" id="financeSection" hidden>
     <h2>🔒 Private Scrim Finance (Admin Only)</h2>
-    <p class="muted">Slot price varies by scrim. Total = Slot Price × Slots Taken. Amounts are in BDT (৳).</p>
+    <p class="muted">Cost per slot varies by scrim. Total cost = Cost per Slot × Slots Taken. Enter total income received to calculate net profit/loss. Amounts are in BDT (৳).</p>
     <form id="financeForm" class="card ui-form" style="padding:16px;margin:12px 0;">
       <input id="financeId" type="hidden">
       <div class="form-two"><div class="field"><label for="financeName">Scrim Name</label><input id="financeName" required maxlength="150" placeholder="Scrim title"></div><div class="field"><label for="financeDate">Date</label><input id="financeDate" type="date" required></div></div>
-      <div class="form-two"><div class="field"><label for="financePrice">Slot Price (৳)</label><input id="financePrice" type="number" min="0" step="0.01" required></div><div class="field"><label for="financeSlots">Slots Taken</label><input id="financeSlots" type="number" min="0" step="1" required></div></div>
+      <div class="form-two"><div class="field"><label for="financePrice">Cost per Slot (৳)</label><input id="financePrice" type="number" min="0" step="0.01" required></div><div class="field"><label for="financeSlots">Slots Taken</label><input id="financeSlots" type="number" min="0" step="1" required></div></div>
+      <div class="field"><label for="financeIncome">Total Income Received (৳)</label><input id="financeIncome" type="number" min="0" step="0.01" value="0" required></div>
       <div class="field"><label for="financeNotes">Notes (optional)</label><input id="financeNotes" maxlength="500"></div>
-      <p id="financeCalc" class="muted">Total: ৳0.00</p>
+      <p id="financeCalc" class="muted">Cost: ৳0.00 · Profit/Loss: ৳0.00</p>
       <div class="admin-row-actions"><button class="btn publish-submit" type="submit" id="financeSave">Save Finance Entry</button><button class="btn ghost" type="button" id="financeCancel">Clear</button></div>
       <p id="financeMsg" class="publish-message" aria-live="polite"></p>
     </form>

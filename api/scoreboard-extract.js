@@ -17,7 +17,8 @@ export default async function handler(req, res) {
     deleteAfter = b.delete_source !== false;
     if (!imageUrl || !BLOB_URL.test(imageUrl)) return send(res, 400, { error: 'Upload a valid scoreboard image first.' });
     if (!teamName) return send(res, 422, { error: 'Enter your team name before scanning.' });
-    if (!process.env.HF_API_KEY) return send(res, 503, { error: 'OCR is not configured. Add HF_API_KEY in Vercel Environment Variables.' });
+    const hfToken = process.env.HF_TOKEN || process.env.HF_API_KEY;
+    if (!hfToken) return send(res, 503, { error: 'OCR is not configured. Add HF_TOKEN (or HF_API_KEY) in Vercel Environment Variables.' });
 
     const imgResp = await fetch(imageUrl, { signal: AbortSignal.timeout(15000) });
     if (!imgResp.ok) throw new Error('Could not read the uploaded scoreboard image.');
@@ -26,21 +27,28 @@ export default async function handler(req, res) {
     const imgBuf = Buffer.from(await imgResp.arrayBuffer());
     if (!imgBuf.length || imgBuf.length > 4 * 1024 * 1024) throw new Error('Image is empty or exceeds 4 MB.');
 
-    const visionPrompt = `Read this Free Fire standings screenshot. Find ONLY the row for team exactly matching or closest to: ${JSON.stringify(teamName)}. Extract its displayed standings rank (do not calculate rank), MP, Booyah count if shown, PLC, ELIMS, and PTS. Return ONLY JSON: {"team_name":string,"rank":number|null,"mp":number|null,"booyah":number|null,"plc":number|null,"elims":number|null,"total_points":number|null,"is_booyah":boolean}. If a field is not visible use null. Never invent values.`;
+    const visionPrompt = `Read this Free Fire standings screenshot. Find ONLY the row for team exactly matching or closest to: ${JSON.stringify(teamName)}. The RANK must be copied from the visible standings position; never calculate it. Extract MP, Booyah count, PLC, ELIMS, and PTS. Return ONLY JSON: {"team_name":string,"rank":number|null,"mp":number|null,"booyah":number|null,"plc":number|null,"elims":number|null,"total_points":number|null,"is_booyah":boolean}. If a field is not visible use null. Never invent values.`;
+    const model = process.env.HF_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct';
     const r = await fetch('https://router.huggingface.co/v1/chat/completions', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.HF_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'Qwen/Qwen2.5-VL-7B-Instruct',
+        model,
         messages: [{ role: 'user', content: [
           { type: 'text', text: visionPrompt },
-          { type: 'image_url', image_url: { url: `data:${imgMime};base64,${imgBuf.toString('base64')}` } }
+          // The uploaded Blob is public and temporary; passing its HTTPS URL avoids
+          // base64 payload and image MIME compatibility issues with provider routes.
+          { type: 'image_url', image_url: { url: imageUrl } }
         ] }],
-        max_tokens: 220
+        max_tokens: 300
       }),
-      signal: AbortSignal.timeout(25000)
+      signal: AbortSignal.timeout(45000)
     });
-    if (!r.ok) throw new Error(`OCR provider returned ${r.status}. Please try again or enter stats manually.`);
+    if (!r.ok) {
+      const providerText = (await r.text()).slice(0, 700).replace(/[\r\n]+/g, ' ');
+      console.error('Hugging Face OCR error:', r.status, providerText);
+      throw new Error(`OCR provider error ${r.status}: ${providerText || 'No details returned'}`);
+    }
     const data = await r.json();
     const raw = data?.choices?.[0]?.message?.content || '';
     const match = raw.match(/\{[\s\S]*\}/);
@@ -71,7 +79,7 @@ export default async function handler(req, res) {
       if (token) { try { await del(imageUrl, { token }); } catch (cleanupErr) { console.error('Temporary scoreboard cleanup failed:', cleanupErr); } }
     }
     if (err?.message?.includes('could not be safely deleted')) return send(res, 500, { error: err.message });
-    if (err?.message?.includes('Could not') || err?.message?.includes('OCR') || err?.message?.includes('team row') || err?.message?.includes('scoreboard')) return send(res, 422, { error: err.message });
+    if (err?.message?.includes('Could not') || err?.message?.includes('OCR') || err?.message?.includes('team row') || err?.message?.includes('scoreboard')) return send(res, 502, { error: err.message });
     fail(res, err);
   }
 }

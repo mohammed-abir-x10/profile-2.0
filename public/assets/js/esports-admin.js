@@ -10,7 +10,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 async function upload(file) {
   if (!file) return '';
   if (file.size > 4 * 1024 * 1024) throw Error(`${file.name} is larger than 4 MB.`);
-  const r = await fetch('/api/upload', { method: 'POST', body: file });
+  const r = await fetch('/api/upload', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream', 'X-Upload-Filename': encodeURIComponent(file.name) }, body: file });
   const d = await r.json();
   if (!r.ok) throw Error(d.error || 'Upload failed');
   return d.url;
@@ -270,23 +270,26 @@ const money = v => `৳${Number(v || 0).toLocaleString('en-BD', { minimumFractio
 function updateFinanceCalc() {
   const price = Number(document.getElementById('financePrice').value || 0);
   const slots = Number(document.getElementById('financeSlots').value || 0);
-  document.getElementById('financeCalc').textContent = `Scrim Total: ${money(price * slots)}`;
+  const income = Number(document.getElementById('financeIncome').value || 0);
+  const cost = price * slots, profit = income - cost;
+  document.getElementById('financeCalc').textContent = `Total Cost: ${money(cost)} · Income: ${money(income)} · ${profit >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(profit))}`;
 }
-['financePrice', 'financeSlots'].forEach(id => document.getElementById(id).addEventListener('input', updateFinanceCalc));
+['financePrice', 'financeSlots', 'financeIncome'].forEach(id => document.getElementById(id).addEventListener('input', updateFinanceCalc));
 function clearFinanceForm() {
   financeForm.reset();
   document.getElementById('financeId').value = '';
   document.getElementById('financeDate').value = new Date().toISOString().slice(0,10);
   document.getElementById('financeMsg').textContent = '';
+  document.getElementById('financeSave').textContent = 'Save Finance Entry';
   updateFinanceCalc();
 }
 async function loadFinance() {
   try {
     const data = await api('/api/esports-finance');
-    document.getElementById('financeOverall').textContent = `Overall Total Slot Cost: ${money(data.overall?.overall_total)} · Total Slots: ${Number(data.overall?.overall_slots || 0)}`;
+    document.getElementById('financeOverall').textContent = `Total Cost: ${money(data.overall?.overall_total)} · Total Income: ${money(data.overall?.overall_income)} · ${Number(data.overall?.overall_profit || 0) >= 0 ? 'Overall Profit' : 'Overall Loss'}: ${money(Math.abs(Number(data.overall?.overall_profit || 0)))} · Slots Taken: ${Number(data.overall?.overall_slots || 0)} · Scrims: ${Number(data.overall?.scrims_count || 0)}`;
     financeRows.innerHTML = (data.entries || []).length ? data.entries.map(x => `
       <div class="card admin-result-row" style="padding:14px;margin:8px 0;">
-        <div><b>${esc(x.scrim_name)}</b><p class="muted" style="margin:4px 0;">${esc(String(x.played_at).slice(0,10))} · Slot Price: ${money(x.slot_price)} · Slots Taken: ${esc(x.slots_taken)} · <strong>${money(x.total_cost)}</strong></p>${x.notes ? `<small class="muted">${esc(x.notes)}</small>` : ''}</div>
+        <div><b>${esc(x.scrim_name)}</b><p class="muted" style="margin:4px 0;">${esc(String(x.played_at).slice(0,10))} · Cost/Slot: ${money(x.slot_price)} · Slots: ${esc(x.slots_taken)} · Cost: ${money(x.total_cost)} · Income: ${money(x.total_income)} · <strong>${Number(x.net_profit || 0) >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(Number(x.net_profit || 0)))}</strong></p>${x.notes ? `<small class="muted">${esc(x.notes)}</small>` : ''}</div>
         <div class="admin-row-actions"><button class="btn ghost small" type="button" data-fin-edit="${x.id}">Edit</button><button class="btn danger small" type="button" data-fin-del="${x.id}">Delete</button></div>
       </div>`).join('') : '<p class="muted">No finance entries yet.</p>';
     financeRows.querySelectorAll('[data-fin-edit]').forEach(btn => btn.onclick = () => {
@@ -297,6 +300,7 @@ async function loadFinance() {
       document.getElementById('financeDate').value = String(x.played_at).slice(0,10);
       document.getElementById('financePrice').value = x.slot_price;
       document.getElementById('financeSlots').value = x.slots_taken;
+      document.getElementById('financeIncome').value = x.total_income ?? 0;
       document.getElementById('financeNotes').value = x.notes || '';
       document.getElementById('financeSave').textContent = 'Update Finance Entry';
       updateFinanceCalc();
@@ -320,6 +324,7 @@ financeForm.onsubmit = async e => {
       scrim_name: document.getElementById('financeName').value,
       played_at: document.getElementById('financeDate').value,
       slot_price: document.getElementById('financePrice').value,
+      total_income: document.getElementById('financeIncome').value,
       slots_taken: document.getElementById('financeSlots').value,
       notes: document.getElementById('financeNotes').value
     }});
