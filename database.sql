@@ -103,3 +103,10 @@ CREATE TABLE IF NOT EXISTS esports_roster (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS esports_roster_active ON esports_roster(is_active, created_at);
+
+-- Free Fire scoreboard extraction, edit support, and admin-only scrim slot price.
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS slot_price VARCHAR(60);
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS placement INT;
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS kills INT;
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS total_points INT;
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS is_booyah BOOLEAN NOT NULL DEFAULT false;

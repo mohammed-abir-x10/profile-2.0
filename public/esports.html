@@ -1,8 +1,233 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Esports | ABIR</title><link rel="stylesheet" href="/assets/css/base.css"></head><body data-page="esports"><main class="esports-page">
-<section class="team-hero"><div class="team-brand"><div id="teamLogo" class="team-logo"><span>🏆</span></div><div><p class="eyebrow">COMPETITIVE TEAM</p><h1 id="teamName">Our Team</h1><p class="muted">Official team hub · roster, tournaments, scrims and match highlights</p></div></div><div id="adminPublishSlot" class="team-hero-actions"></div></section>
-<section id="teamAdmin" class="team-admin card" hidden><div class="team-admin-heading"><div><p class="eyebrow">ADMIN CONTROL CENTER</p><h2>Manage team & roster</h2><p class="muted">Only administrators can see and edit private member details.</p></div><a class="btn publish-btn" href="/esports-admin">＋ Publish Result</a></div>
-<div class="team-admin-grid"><form id="teamForm" class="team-editor"><h3>Team identity</h3><label>Team name<input id="teamNameInput" maxlength="100" required placeholder="Your team name"></label><label>Team logo<input id="teamLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><small class="muted">PNG, JPG, WEBP or GIF · Max 4 MB</small><button class="btn" type="submit">Save team profile</button><p id="teamMsg" class="publish-message"></p></form>
-<form id="memberForm" class="team-editor"><h3 id="memberFormTitle">Add roster member</h3><input id="memberId" type="hidden"><input id="memberPhotoCurrent" type="hidden"><div class="form-two"><label>Real name<input id="memberReal" required maxlength="100"></label><label>In-game name<input id="memberIgn" required maxlength="60"></label><label>In-game UID<input id="memberUid" required maxlength="50"></label><label>Team role<input id="memberRole" maxlength="60" placeholder="IGL / Rusher / Support"></label></div><label>Member photo<input id="memberPhoto" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="private-fields"><b>Private information · Admin only</b><div class="form-two"><label>Contact email<input id="memberEmail" type="email" maxlength="120"></label><label>Contact phone<input id="memberPhone" maxlength="40"></label></div><label>Private notes<textarea id="memberNotes" maxlength="1000" rows="2" placeholder="Notes visible only to admins"></textarea></label></div><label class="active-toggle"><input id="memberActive" type="checkbox" checked> Active roster member (visible to everyone)</label><div class="form-actions"><button id="memberSave" class="btn" type="submit">Save member</button><button id="memberCancel" class="btn ghost" type="button">Clear</button></div><p id="memberMsg" class="publish-message"></p></form></div></section>
-<section class="roster-section"><div class="section-heading"><div><p class="eyebrow">THE PLAYERS</p><h2>Active Roster</h2><p class="muted">Meet the players representing our team.</p></div><span class="roster-count">ACTIVE LINEUP</span></div><div id="rosterGrid" class="roster-grid"><p class="muted">Loading roster…</p></div></section>
-<section class="results-section"><div class="section-heading"><div><p class="eyebrow">MATCH CENTER</p><h2>Tournaments & Scrims</h2><p class="muted">Match schedules, results, scorecards and highlighted moments.</p></div></div><div class="tabs esports-tabs"><button class="btn small filter on" data-filter="All">All results</button><button class="btn small ghost filter" data-filter="Tournament">Tournaments</button><button class="btn small ghost filter" data-filter="Scrim">Scrims</button></div><div id="results" class="feature-grid esports-results"><p class="muted">Loading results…</p></div></section>
-</main><script src="/assets/js/layout.js"></script><script src="/assets/js/esports.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Esports | ABIR</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .ff-overall-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      margin: 18px 0 30px;
+    }
+    .ff-stat-card {
+      background: linear-gradient(145deg, rgba(28, 33, 54, 0.92), rgba(17, 20, 34, 0.96));
+      border: 1px solid rgba(255, 184, 0, 0.32);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .ff-stat-card b {
+      display: block;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      margin-bottom: 4px;
+      color: #ffb800;
+    }
+    .ff-stat-card span {
+      font-size: 0.78rem;
+      color: var(--secondary-text-clr);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .ff-parchment-card {
+      margin: 12px 0;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(168, 130, 75, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(130, 96, 52, 0.22), transparent 48%),
+        linear-gradient(155deg, #f3ebd8 0%, #eadec5 55%, #dfd1b2 100%);
+      color: #14161a;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      font-family: 'Arial Narrow', Impact, 'Segoe UI', sans-serif;
+    }
+    .ff-p-top {
+      display: grid;
+      grid-template-columns: 1fr 48px 54px 48px;
+      gap: 4px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .ff-p-hdr {
+      background: #ffb800;
+      color: #111215;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 4px 2px;
+      letter-spacing: 0.04em;
+    }
+    .ff-p-row {
+      display: grid;
+      grid-template-columns: 30px 24px 1fr 48px 54px 48px;
+      gap: 4px;
+      align-items: center;
+    }
+    .ff-p-rank {
+      background: #14161b;
+      color: #fff;
+      font-weight: 900;
+      font-style: italic;
+      text-align: center;
+      padding: 5px 0;
+      transform: skewX(-12deg);
+    }
+    .ff-p-rank span, .ff-p-tag span, .ff-p-team span { display: inline-block; transform: skewX(12deg); }
+    .ff-p-tag {
+      background: #14161b;
+      color: #f4f4f6;
+      font-weight: 800;
+      font-style: italic;
+      font-size: 0.68rem;
+      text-align: center;
+      padding: 6px 2px;
+      transform: skewX(-12deg);
+    }
+    .ff-p-team {
+      background: #ffb800;
+      color: #111215;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      padding: 6px 8px;
+      transform: skewX(-12deg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ff-p-num {
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.98rem;
+      text-align: center;
+      color: #14161b;
+    }
+    .secret-slot-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body data-page="esports">
+<main class="esports-page">
+  <section class="team-hero">
+    <div class="team-brand">
+      <div id="teamLogo" class="team-logo"><span>🏆</span></div>
+      <div>
+        <p class="eyebrow">FREE FIRE COMPETITIVE TEAM</p>
+        <h1 id="teamName">Our Team</h1>
+        <p class="muted">Official team hub · roster, overall Free Fire match stats, tournaments & scrims</p>
+      </div>
+    </div>
+    <div id="adminPublishSlot" class="team-hero-actions"></div>
+  </section>
+
+  <!-- Overall Team Games Calculator -->
+  <section class="results-section" style="margin-top:0;padding-top:0;border-top:none;">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">OVERALL TEAM CALCULATOR</p>
+        <h2>Lifetime Free Fire Stats</h2>
+        <p class="muted">Calculated automatically from your team's recorded matches.</p>
+      </div>
+      <span class="roster-count" id="calcFilterLabel">ALL MATCHES</span>
+    </div>
+    <div class="ff-overall-panel" id="overallStats">
+      <div class="ff-stat-card"><b id="statMatches">0</b><span>TOTAL GAMES</span></div>
+      <div class="ff-stat-card"><b id="statBooyahs" style="color:#10b981;">0</b><span>BOOYAHS / #1</span></div>
+      <div class="ff-stat-card"><b id="statKills" style="color:#f43f5e;">0</b><span>TOTAL ELIMS</span></div>
+      <div class="ff-stat-card"><b id="statPoints" style="color:#ffb800;">0</b><span>TOTAL PTS</span></div>
+      <div class="ff-stat-card"><b id="statWinRate" style="color:#38bdf8;">0%</b><span>WIN RATE</span></div>
+    </div>
+  </section>
+
+  <section id="teamAdmin" class="team-admin card" hidden>
+    <div class="team-admin-heading">
+      <div>
+        <p class="eyebrow">ADMIN CONTROL CENTER</p>
+        <h2>Manage team & roster</h2>
+        <p class="muted">Only administrators can see and edit private member details and scrim slot prices.</p>
+      </div>
+      <a class="btn publish-btn" href="/esports-admin">＋ Publish / Edit Match</a>
+    </div>
+    <div class="team-admin-grid">
+      <form id="teamForm" class="team-editor">
+        <h3>Team identity</h3>
+        <label>Team name<input id="teamNameInput" maxlength="100" required placeholder="Your team name"></label>
+        <label>Team logo<input id="teamLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+        <small class="muted">PNG, JPG, WEBP or GIF · Max 4 MB</small>
+        <button class="btn" type="submit">Save team profile</button>
+        <p id="teamMsg" class="publish-message"></p>
+      </form>
+      <form id="memberForm" class="team-editor">
+        <h3 id="memberFormTitle">Add roster member</h3>
+        <input id="memberId" type="hidden"><input id="memberPhotoCurrent" type="hidden">
+        <div class="form-two">
+          <label>Real name<input id="memberReal" required maxlength="100"></label>
+          <label>In-game name<input id="memberIgn" required maxlength="60"></label>
+          <label>In-game UID<input id="memberUid" required maxlength="50"></label>
+          <label>Team role<input id="memberRole" maxlength="60" placeholder="IGL / Rusher / Support"></label>
+        </div>
+        <label>Member photo<input id="memberPhoto" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <div class="private-fields">
+          <b>Private information · Admin only</b>
+          <div class="form-two">
+            <label>Contact email<input id="memberEmail" type="email" maxlength="120"></label>
+            <label>Contact phone<input id="memberPhone" maxlength="40"></label>
+          </div>
+          <label>Private notes<textarea id="memberNotes" maxlength="1000" rows="2" placeholder="Notes visible only to admins"></textarea></label>
+        </div>
+        <label class="active-toggle"><input id="memberActive" type="checkbox" checked> Active roster member (visible to everyone)</label>
+        <div class="form-actions">
+          <button id="memberSave" class="btn" type="submit">Save member</button>
+          <button id="memberCancel" class="btn ghost" type="button">Clear</button>
+        </div>
+        <p id="memberMsg" class="publish-message"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="roster-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">THE PLAYERS</p>
+        <h2>Active Roster</h2>
+        <p class="muted">Meet the players representing our team.</p>
+      </div>
+      <span class="roster-count">ACTIVE LINEUP</span>
+    </div>
+    <div id="rosterGrid" class="roster-grid"><p class="muted">Loading roster…</p></div>
+  </section>
+
+  <section class="results-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">MATCH CENTER</p>
+        <h2>Tournaments & Scrims</h2>
+        <p class="muted">Themed match scorecards, results, and calculated team totals.</p>
+      </div>
+    </div>
+    <div class="tabs esports-tabs">
+      <button class="btn small filter on" data-filter="All">All results</button>
+      <button class="btn small ghost filter" data-filter="Tournament">Tournaments</button>
+      <button class="btn small ghost filter" data-filter="Scrim">Scrims</button>
+    </div>
+    <div id="results" class="feature-grid esports-results"><p class="muted">Loading results…</p></div>
+  </section>
+</main>
+<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/esports.js"></script>
+</body>
+</html>

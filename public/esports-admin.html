@@ -1,1 +1,297 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Publish Esports Result | ABIR</title><link rel="stylesheet" href="/assets/css/base.css"></head><body data-page="esports"><main class="esports-admin-page"><a href="/esports" class="back-link">← Back to Esports</a><header class="esports-heading"><div><p class="eyebrow">ADMIN CONTROL CENTER</p><h1>Publish Match Result</h1><p class="muted">Add a tournament or scrim match, its scheduled time, result image and highlight video.</p></div></header><div class="admin-publish-layout"><form id="resultForm" class="card ui-form publish-form"><div class="publish-section-title"><span>01</span><div><b>Match information</b><small>Enter match details and result.</small></div></div><div class="field"><label for="title">Tournament / Scrim title</label><input id="title" name="title" required maxlength="150" placeholder="e.g. Friday Night Scrims"></div><div class="form-two"><div class="field"><label for="category">Category</label><select id="category" name="category"><option>Scrim</option><option>Tournament</option></select></div><div class="field"><label for="match_name">Match name / Round</label><input id="match_name" name="match_name" required placeholder="e.g. Match 03 • Finals"></div></div><div class="field"><label for="team_name">Team / Player</label><input id="team_name" name="team_name" placeholder="Team name or player"></div><div class="field"><label for="resultText">Scrim / Match result</label><textarea id="resultText" name="result" required maxlength="500" placeholder="e.g. Team ABIR — 1st place, 18 points"></textarea></div><div class="field"><label for="played_at">Match date and time</label><input id="played_at" name="played_at" type="datetime-local" required></div><div class="publish-section-title"><span>02</span><div><b>Result media</b><small>Attach scorecard images and match highlights.</small></div></div><div class="field"><label for="imageFile">Result screenshot / scorecard image</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">JPG, PNG, WEBP or GIF • Max 4 MB</small></div><div class="field"><label for="videoFile">Highlight video</label><input id="videoFile" type="file" accept="video/mp4,video/ogg"><small class="muted">MP4 / OGG • Max 4 MB</small></div><p id="msg" class="publish-message" aria-live="polite"></p><button class="btn publish-submit" type="submit">Publish to Esports Hub →</button></form><aside class="publish-help"><div class="card"><span class="help-icon">🏆</span><h3>Publish guide</h3><p>1. Choose Scrim or Tournament.</p><p>2. Add the match date and start time.</p><p>3. Enter the result or placement.</p><p>4. Upload a scorecard and optional highlight video.</p><p>5. Publish. It will appear in the Esports Hub.</p></div><div class="card"><h3>Media limits</h3><p class="muted">Each uploaded file can be up to 4 MB. Videos are displayed in a built-in player, with a download link for viewers.</p></div></aside></div><section class="published-admin"><h2>Published results</h2><div id="adminResults"></div></section></main><script src="/assets/js/layout.js"></script><script src="/assets/js/esports-admin.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Esports Match & Scoreboard Manager | ABIR</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <style>
+    .ff-extractor-box {
+      border: 1px dashed rgba(255, 184, 0, 0.55);
+      background: rgba(255, 184, 0, 0.07);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0 18px;
+    }
+    .ff-extractor-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .ff-badge {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 184, 0, 0.18); color: #ffd000; border: 1px solid rgba(255, 184, 0, 0.4);
+    }
+    .secret-box {
+      border: 1px dashed rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+    .secret-box b { color: #fbbf24; font-size: 0.85rem; display: block; margin-bottom: 6px; }
+    .form-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media(max-width:760px){ .form-four { grid-template-columns: repeat(2, 1fr); } }
+    @media(max-width:480px){ .form-four { grid-template-columns: 1fr; } }
+    .admin-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Parchment & Charcoal Esports Scoreboard Theme (inspired by uploaded reference) */
+    .parchment-board {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(168, 130, 75, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(130, 96, 52, 0.22), transparent 48%),
+        linear-gradient(155deg, #f3ebd8 0%, #eadec5 55%, #dfd1b2 100%);
+      color: #14161a;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255,255,255,0.55);
+      font-family: 'Arial Narrow', Impact, 'Segoe UI', sans-serif;
+    }
+    .parchment-head {
+      display: grid;
+      grid-template-columns: 1fr 56px 64px 58px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .parchment-meta-title {
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+      color: #181a1f;
+      letter-spacing: 0.04em;
+    }
+    .p-col-hdr {
+      background: #ffb800;
+      color: #121316;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 5px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.04em;
+    }
+    .p-row {
+      display: grid;
+      grid-template-columns: 36px 28px 1fr 56px 64px 58px;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(20, 22, 26, 0.16);
+      padding-bottom: 5px;
+    }
+    .p-rank {
+      background: #14161b;
+      color: #ffffff;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 1.05rem;
+      text-align: center;
+      padding: 6px 0;
+      transform: skewX(-12deg);
+    }
+    .p-rank span, .p-tag span, .p-team span { display: inline-block; transform: skewX(12deg); }
+    .p-tag {
+      background: #14161b;
+      color: #f4f4f6;
+      font-weight: 800;
+      font-style: italic;
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 8px 2px;
+      transform: skewX(-12deg);
+    }
+    .p-team {
+      background: #1c1f26;
+      color: #ffffff;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      padding: 7px 10px;
+      transform: skewX(-12deg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-team.is-focus {
+      background: #ffb800;
+      color: #111215;
+    }
+    .p-num {
+      font-weight: 900;
+      font-style: italic;
+      font-size: 1.05rem;
+      text-align: center;
+      color: #14161b;
+    }
+    .p-pts {
+      font-size: 1.15rem;
+      color: #111215;
+    }
+  </style>
+</head>
+<body data-page="esports">
+<main class="esports-admin-page">
+  <a href="/esports" class="back-link">← Back to Esports Hub</a>
+  <header class="esports-heading">
+    <div>
+      <p class="eyebrow">ADMIN CONTROL CENTER • FREE FIRE SCOREBOARD & MATCH LOG</p>
+      <h1 id="formHeading">Publish Match Result</h1>
+      <p class="muted">Fetch Free Fire scoreboard data from an image (auto-deletes heavy image after scan), edit any stats, and generate the themed scoreboard card.</p>
+    </div>
+    <button id="cancelEditBtn" class="btn ghost small" type="button" hidden>Cancel Edit</button>
+  </header>
+
+  <div class="admin-publish-layout">
+    <form id="resultForm" class="card ui-form publish-form">
+      <input id="resultId" name="id" type="hidden">
+      <input id="existingImageUrl" name="image_url" type="hidden">
+      <input id="existingVideoUrl" name="video_url" type="hidden">
+
+      <div class="publish-section-title">
+        <span>01</span>
+        <div>
+          <b>Match & Team Details</b>
+          <small>Free Fire tournament or scrim entry.</small>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="title">Tournament / Scrim title</label>
+        <input id="title" name="title" required maxlength="150" placeholder="e.g. FFPL Scrims • Night Lobby">
+      </div>
+
+      <div class="form-two">
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option>Scrim</option>
+            <option>Tournament</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="match_name">Match / Game no.</label>
+          <input id="match_name" name="match_name" required placeholder="e.g. Match 01 • Bermuda">
+        </div>
+      </div>
+
+      <div class="form-two">
+        <div class="field">
+          <label for="team_name">Your Team Name</label>
+          <input id="team_name" name="team_name" value="ASHBORNE !!" placeholder="e.g. ASHBORNE !!">
+        </div>
+        <div class="field">
+          <label for="played_at">Match date and time</label>
+          <input id="played_at" name="played_at" type="datetime-local" required>
+        </div>
+      </div>
+
+      <!-- Free Fire Scoreboard Image Fetcher + Auto Delete -->
+      <div class="ff-extractor-box">
+        <div class="ff-extractor-top">
+          <div>
+            <b>⚡ Free Fire Scoreboard Image Fetcher</b>
+            <div class="muted" style="font-size:0.82rem;">Upload scoreboard screenshot → fetch your team data → auto-delete heavy scoreboard image.</div>
+          </div>
+          <span class="ff-badge">AUTO-DELETE IMAGE</span>
+        </div>
+        <div class="form-two" style="align-items:end;margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="scoreboardFile">Scoreboard Image (PNG/JPG/WEBP, max 4 MB)</label>
+            <input id="scoreboardFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          </div>
+          <button id="fetchScoreboardBtn" class="btn ghost" type="button">🔍 Fetch Team Data & Delete Image</button>
+        </div>
+        <small id="extractStatus" class="muted"></small>
+      </div>
+
+      <!-- Editable Free Fire Stats (Rank, PLC, ELIMS, PTS) -->
+      <div class="form-four">
+        <div class="field">
+          <label for="placement">Rank (#)</label>
+          <input id="placement" name="placement" type="number" min="1" max="100" placeholder="1">
+        </div>
+        <div class="field">
+          <label for="plc_points">PLC Pts</label>
+          <input id="plc_points" name="plc_points" type="number" min="0" max="1000" placeholder="9">
+        </div>
+        <div class="field">
+          <label for="kills">ELIMS / Kills</label>
+          <input id="kills" name="kills" type="number" min="0" max="200" placeholder="11">
+        </div>
+        <div class="field">
+          <label for="total_points">Total PTS</label>
+          <input id="total_points" name="total_points" type="number" min="0" max="5000" placeholder="20">
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:0.9rem;cursor:pointer;">
+        <input id="is_booyah" name="is_booyah" type="checkbox" style="width:auto;">
+        <span>🏆 Booyah / 1st Place Win in this match</span>
+      </label>
+
+      <div class="field">
+        <label for="resultText">Match Summary / Result Note</label>
+        <textarea id="resultText" name="result" required maxlength="500" placeholder="e.g. #1 Booyah · PLC 9 · 11 ELIMS · 20 PTS"></textarea>
+      </div>
+
+      <!-- Admin-only Secret Scrim Slot Price -->
+      <div class="secret-box">
+        <b>🔒 Secret Field (Admin Only — Hidden from Public Visitors)</b>
+        <div class="field" style="margin-bottom:0;">
+          <label for="slot_price">Scrim / Tournament Slot Price (e.g. 150 BDT / Free / $2)</label>
+          <input id="slot_price" name="slot_price" maxlength="60" placeholder="Only visible to you when logged in as Admin">
+        </div>
+      </div>
+
+      <div class="publish-section-title">
+        <span>02</span>
+        <div>
+          <b>Optional Highlight Video or Extra Media</b>
+          <small>Raw scoreboard images are auto-deleted; the themed scoreboard card is generated automatically.</small>
+        </div>
+      </div>
+
+      <div class="form-two">
+        <div class="field">
+          <label for="imageFile">Extra Badge / Logo Image (Optional)</label>
+          <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <small id="currentImageNote" class="muted"></small>
+        </div>
+        <div class="field">
+          <label for="videoFile">Highlight Video (Optional)</label>
+          <input id="videoFile" type="file" accept="video/mp4,video/ogg">
+          <small id="currentVideoNote" class="muted"></small>
+        </div>
+      </div>
+
+      <p id="msg" class="publish-message" aria-live="polite"></p>
+      <button id="submitBtn" class="btn publish-submit" type="submit">Publish Match & Update Stats →</button>
+    </form>
+
+    <aside class="publish-help">
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b style="font-size:0.9rem;">🎨 Generated Scoreboard Theme Preview</b>
+          <span class="ff-badge">LIVE THEME</span>
+        </div>
+        <div id="liveThemePreview" class="parchment-board"></div>
+        <p class="muted" style="font-size:0.78rem;margin-top:10px;">
+          Heavy scoreboard images are deleted after reading; your team's row is highlighted in amber-gold on the parchment & charcoal theme.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="published-admin">
+    <h2>Published Matches (Edit or Delete Anytime)</h2>
+    <div id="adminResults"></div>
+  </section>
+</main>
+<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/esports-admin.js"></script>
+</body>
+</html>
