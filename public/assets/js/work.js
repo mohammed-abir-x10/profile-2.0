@@ -77,7 +77,7 @@ form.addEventListener("submit", async (e) => {
   btn.disabled = true;
   msg.textContent = "";
   try {
-    const data = await api("/api/comment", { json: { work_id: id, body: form.body.value } });
+    const data = await api("/api/works", { json: { work_id: id, body: form.body.value } });
     document.getElementById("noComments")?.remove();
     list.prepend(commentEl(data.comment));
     form.body.value = "";
