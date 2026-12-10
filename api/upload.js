@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     if (!sameOrigin(req)) return send(res, 403, { error: 'Bad origin' });
     const user = await getUser(req);
     if (!user) return send(res, 401, { error: 'Please log in.' });
-    if (!process.env.BLOB_READ_WRITE_TOKEN) return send(res, 500, { error: 'Create a Blob store in Vercel (Storage tab) and redeploy.' });
+    if (!process.env.ASHBORNE_READ_WRITE_TOKEN) return send(res, 500, { error: 'Create a Blob store in Vercel (Storage tab) and redeploy.' });
 
     let buf;
     try {
