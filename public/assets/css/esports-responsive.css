@@ -1,0 +1,107 @@
+/* Esports responsive polish — shared by public results and admin */
+.esports-page, .esports-admin-page { min-width: 0; }
+.esports-page main, .esports-admin-page main,
+.esports-page .container, .esports-admin-page .container { min-width: 0; max-width: 100%; }
+.esports-page *, .esports-admin-page * { box-sizing: border-box; }
+.esports-page img, .esports-admin-page img,
+.esports-page video, .esports-admin-page video { max-width: 100%; }
+.esports-page .results-section, .esports-admin-page .publish-section,
+.esports-page #results, .esports-admin-page #adminResults { min-width: 0; }
+.esports-page .esports-card {
+  min-width: 0; overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.esports-page .result-card-top { flex-wrap: wrap; }
+.esports-page .result-card-top time { overflow-wrap: anywhere; }
+.esports-page .ff-parchment-card {
+  width: 100%; min-width: 0; overflow: hidden;
+  padding: clamp(8px, 2.2vw, 12px);
+}
+.esports-page .ff-p-top, .esports-page .ff-p-row {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1.35fr) repeat(5, minmax(25px, .55fr));
+  gap: clamp(2px, .7vw, 5px);
+  align-items: center;
+  min-width: 0;
+}
+.esports-page .ff-p-top { margin-bottom: 7px; }
+.esports-page .ff-p-heading {
+  grid-column: 1 / span 2;
+  min-width: 0; white-space: nowrap;
+  font-size: clamp(.62rem, 2vw, .76rem);
+}
+.esports-page .ff-p-hdr {
+  display: block; min-width: 0; padding: 5px 2px;
+  background: #ffb800; color: #171717;
+  border-radius: 2px; text-align: center;
+  white-space: nowrap; font-size: clamp(.55rem, 1.8vw, .72rem);
+  line-height: 1.15; font-weight: 900; font-style: italic;
+  letter-spacing: 0;
+}
+.esports-page .ff-p-rank { min-width: 0; }
+.esports-page .ff-p-team-cell { min-width: 0; gap: 5px; padding: 4px 6px; }
+.esports-page .ff-p-team-logo, .esports-page .ff-p-team-logo-fallback {
+  width: clamp(19px, 5vw, 27px); height: clamp(19px, 5vw, 27px);
+  flex-basis: clamp(19px, 5vw, 27px);
+}
+.esports-page .ff-p-team-name {
+  min-width: 0; font-size: clamp(.58rem, 2.1vw, .82rem);
+}
+.esports-page .ff-p-num {
+  min-width: 0; font-size: clamp(.68rem, 2.4vw, .95rem);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.esports-page .ff-stat-card { min-width: 0; }
+.esports-page .ff-stat-card b { overflow-wrap: anywhere; }
+.esports-page .esports-card .result-media { max-width: 100%; }
+.esports-admin-page .card, .esports-admin-page .ui-form,
+.esports-admin-page .ff-extractor-box { min-width: 0; }
+.esports-admin-page .form-two,
+.esports-admin-page .form-four,
+.esports-admin-page .admin-publish-layout { min-width: 0; }
+.esports-admin-page input, .esports-admin-page select,
+.esports-admin-page textarea, .esports-admin-page button { max-width: 100%; }
+.esports-admin-page .parchment-board { min-width: 0; overflow: hidden; padding: clamp(8px, 2.5vw, 16px); }
+.esports-admin-page .parchment-head,
+.esports-admin-page .p-row {
+  display: grid;
+  grid-template-columns: 27px 25px minmax(65px, 1.25fr) repeat(5, minmax(25px, .55fr));
+  gap: clamp(2px, .6vw, 5px);
+  align-items: center; min-width: 0;
+}
+.esports-admin-page .parchment-head { margin-bottom: 7px; }
+.esports-admin-page .parchment-meta-title {
+  grid-column: 1 / span 3; min-width: 0;
+  font-size: clamp(.62rem, 2vw, .9rem); white-space: nowrap;
+}
+.esports-admin-page .p-col-hdr {
+  min-width: 0; padding: 5px 2px;
+  font-size: clamp(.53rem, 1.8vw, .72rem);
+  white-space: nowrap; letter-spacing: 0;
+}
+.esports-admin-page .p-team { min-width: 0; overflow: hidden; }
+.esports-admin-page .p-num { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.esports-admin-page .admin-result-row { min-width: 0; flex-wrap: wrap; }
+.esports-admin-page .admin-result-row > * { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .esports-page .ff-overall-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .esports-page .ff-stat-card { padding: 12px 8px; border-radius: 13px; }
+  .esports-page .ff-stat-card b { font-size: clamp(1.25rem, 6vw, 1.6rem); }
+  .esports-page .ff-stat-card span { font-size: .66rem; }
+  .esports-page .esports-card { padding: 14px; border-radius: 16px; }
+  .esports-page .esports-card h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .esports-admin-page .publish-help { grid-template-columns: 1fr; }
+  .esports-admin-page .form-two,
+  .esports-admin-page .form-four { grid-template-columns: minmax(0, 1fr); }
+  .esports-admin-page .ff-extractor-box { padding: 12px; }
+  .esports-admin-page .admin-row-actions { width: 100%; }
+  .esports-admin-page .admin-row-actions .btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esports-page *, .esports-admin-page * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
