@@ -34,3 +34,11 @@ Chess currently provides a movable board practice mode only; legal chess rules/c
 ## Esports team profile and roster update
 
 After deploying this version, run the latest `database.sql` in Neon SQL Editor (it uses `CREATE TABLE IF NOT EXISTS`, so it is safe to run again). Then open `/esports` while logged in as the admin. The admin-only panel lets you set the team name/logo and manage roster members. Public visitors see only active members' photos, in-game names, real names and UIDs. Contact email, phone and private notes are returned only to authenticated admin sessions. Team logos and roster photos use the existing Vercel Blob upload endpoint and are limited to 4 MB each.
+
+## Esports scoreboard + private scrim finance update
+
+1. Run the updated `database.sql` in the Neon SQL Editor. It adds the PLC/MP/Booyah fields and the separate `esports_scrim_finance` ledger.
+2. In Vercel Environment Variables, keep `ASHBORNE_READ_WRITE_TOKEN` configured for temporary scoreboard image deletion and set `HF_API_KEY` for AI scoreboard OCR.
+3. Redeploy the project after updating the files.
+
+The finance API (`/api/esports-finance`) checks the signed-in user's admin role on every request. Finance entries are stored separately from public esports results and are not returned by `/api/esports`. The temporary OCR screenshot is deleted after processing; if OCR cannot extract a valid team row, the API returns an error instead of fabricated demo values.

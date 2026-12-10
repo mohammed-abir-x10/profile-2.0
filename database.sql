@@ -110,3 +110,21 @@ ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS placement INT;
 ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS kills INT;
 ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS total_points INT;
 ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS is_booyah BOOLEAN NOT NULL DEFAULT false;
+
+
+-- Scrim scoreboard MP/PLC fields and private finance ledger. Run once in Neon SQL Editor.
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS plc_points INT;
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS match_played INT NOT NULL DEFAULT 1;
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS booyah_count INT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS esports_scrim_finance (
+  id SERIAL PRIMARY KEY,
+  scrim_name VARCHAR(150) NOT NULL,
+  played_at DATE NOT NULL DEFAULT CURRENT_DATE,
+  slot_price NUMERIC(12,2) NOT NULL CHECK (slot_price >= 0),
+  slots_taken INT NOT NULL CHECK (slots_taken >= 0),
+  total_cost NUMERIC(14,2) GENERATED ALWAYS AS (slot_price * slots_taken) STORED,
+  notes VARCHAR(500),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS esports_scrim_finance_date ON esports_scrim_finance(played_at DESC);

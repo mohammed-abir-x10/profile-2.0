@@ -49,7 +49,7 @@
     }
     .parchment-head {
       display: grid;
-      grid-template-columns: 1fr 56px 64px 58px;
+      grid-template-columns: 1fr repeat(5, minmax(34px, 48px));
       gap: 6px;
       align-items: center;
       margin-bottom: 8px;
@@ -75,7 +75,7 @@
     }
     .p-row {
       display: grid;
-      grid-template-columns: 36px 28px 1fr 56px 64px 58px;
+      grid-template-columns: 30px 28px minmax(90px,1fr) repeat(5, minmax(34px,48px));
       gap: 5px;
       align-items: center;
       margin-bottom: 6px;
@@ -210,6 +210,8 @@
 
       <!-- Editable Free Fire Stats (Rank, PLC, ELIMS, PTS) -->
       <div class="form-four">
+        <div class="field"><label for="match_played">MP</label><input id="match_played" name="match_played" type="number" min="1" max="20" value="1"></div>
+        <div class="field"><label for="booyah_count">Booyah</label><input id="booyah_count" name="booyah_count" type="number" min="0" max="20" value="0"></div>
         <div class="field">
           <label for="placement">Rank (#)</label>
           <input id="placement" name="placement" type="number" min="1" max="100" placeholder="1">
@@ -236,15 +238,6 @@
       <div class="field">
         <label for="resultText">Match Summary / Result Note</label>
         <textarea id="resultText" name="result" required maxlength="500" placeholder="e.g. #1 Booyah · PLC 9 · 11 ELIMS · 20 PTS"></textarea>
-      </div>
-
-      <!-- Admin-only Secret Scrim Slot Price -->
-      <div class="secret-box">
-        <b>🔒 Secret Field (Admin Only — Hidden from Public Visitors)</b>
-        <div class="field" style="margin-bottom:0;">
-          <label for="slot_price">Scrim / Tournament Slot Price (e.g. 150 BDT / Free / $2)</label>
-          <input id="slot_price" name="slot_price" maxlength="60" placeholder="Only visible to you when logged in as Admin">
-        </div>
       </div>
 
       <div class="publish-section-title">
@@ -285,6 +278,22 @@
       </div>
     </aside>
   </div>
+
+  <section class="published-admin" id="financeSection" hidden>
+    <h2>🔒 Private Scrim Finance (Admin Only)</h2>
+    <p class="muted">Slot price varies by scrim. Total = Slot Price × Slots Taken. Amounts are in BDT (৳).</p>
+    <form id="financeForm" class="card ui-form" style="padding:16px;margin:12px 0;">
+      <input id="financeId" type="hidden">
+      <div class="form-two"><div class="field"><label for="financeName">Scrim Name</label><input id="financeName" required maxlength="150" placeholder="Scrim title"></div><div class="field"><label for="financeDate">Date</label><input id="financeDate" type="date" required></div></div>
+      <div class="form-two"><div class="field"><label for="financePrice">Slot Price (৳)</label><input id="financePrice" type="number" min="0" step="0.01" required></div><div class="field"><label for="financeSlots">Slots Taken</label><input id="financeSlots" type="number" min="0" step="1" required></div></div>
+      <div class="field"><label for="financeNotes">Notes (optional)</label><input id="financeNotes" maxlength="500"></div>
+      <p id="financeCalc" class="muted">Total: ৳0.00</p>
+      <div class="admin-row-actions"><button class="btn publish-submit" type="submit" id="financeSave">Save Finance Entry</button><button class="btn ghost" type="button" id="financeCancel">Clear</button></div>
+      <p id="financeMsg" class="publish-message" aria-live="polite"></p>
+    </form>
+    <div id="financeOverall" class="card" style="padding:14px;margin-bottom:12px;">Overall Total Slot Cost: ৳0.00</div>
+    <div id="financeRows"></div>
+  </section>
 
   <section class="published-admin">
     <h2>Published Matches (Edit or Delete Anytime)</h2>

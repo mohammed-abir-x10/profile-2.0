@@ -7,10 +7,10 @@ function parseFallbackNumbers(x) {
   let kills = x.kills != null ? Number(x.kills) : null;
   let pts = x.total_points != null ? Number(x.total_points) : null;
   let booyah = Boolean(x.is_booyah || rank === 1);
-  let plc = null;
+  let plc = x.plc_points != null ? Number(x.plc_points) : null;
   const txt = String(x.result || '');
   const plcMatch = txt.match(/PLC\s*(\d+)/i);
-  if (plcMatch) plc = Number(plcMatch[1]);
+  if (plc === null && plcMatch) plc = Number(plcMatch[1]);
   if (rank === null) {
     const m = txt.match(/#(\d+)/);
     if (m) rank = Number(m[1]);
@@ -24,23 +24,27 @@ function parseFallbackNumbers(x) {
     if (m) pts = Number(m[1]);
   }
   if (!booyah && (rank === 1 || /booyah|1st place/i.test(txt))) booyah = true;
-  return { rank, plc, kills, pts, booyah };
+  return { rank, mp: Number(x.match_played || 1), booyahCount: Number(x.booyah_count ?? (booyah ? 1 : 0)), plc, kills, pts, booyah };
 }
 
 function updateOverallCalculator(rows) {
-  const totalGames = rows.length;
-  let booyahs = 0, totalKills = 0, totalPoints = 0;
+  let totalGames = 0, booyahs = 0, totalKills = 0, totalPoints = 0, totalPlc = 0, rankSum = 0, rankedMatches = 0;
   rows.forEach(r => {
     const n = parseFallbackNumbers(r);
-    if (n.booyah) booyahs++;
-    if (n.kills) totalKills += n.kills;
-    if (n.pts) totalPoints += n.pts;
+    totalGames += n.mp;
+    booyahs += n.booyahCount;
+    if (n.kills != null) totalKills += n.kills;
+    if (n.pts != null) totalPoints += n.pts;
+    if (n.plc != null) totalPlc += n.plc;
+    if (n.rank != null) { rankSum += n.rank; rankedMatches++; }
   });
   const winRate = totalGames > 0 ? Math.round((booyahs / totalGames) * 100) : 0;
   $('statMatches').textContent = String(totalGames);
   $('statBooyahs').textContent = String(booyahs);
   $('statKills').textContent = String(totalKills);
   $('statPoints').textContent = String(totalPoints);
+  if ($('statPlc')) $('statPlc').textContent = String(totalPlc);
+  if ($('statAvgRank')) $('statAvgRank').textContent = rankedMatches ? (rankSum / rankedMatches).toFixed(2) : '—';
   $('statWinRate').textContent = `${winRate}%`;
   $('calcFilterLabel').textContent = filter === 'All' ? 'ALL MATCHES' : `${filter.toUpperCase()} ONLY`;
 }
@@ -88,9 +92,7 @@ function renderResults() {
         <div class="ff-parchment-card">
           <div class="ff-p-top">
             <div class="ff-p-heading">STANDINGS</div>
-            <div class="ff-p-hdr">PLC</div>
-            <div class="ff-p-hdr">ELIMS</div>
-            <div class="ff-p-hdr">PTS</div>
+            <div class="ff-p-hdr">MP</div><div class="ff-p-hdr">BOOYAH</div><div class="ff-p-hdr">PLC</div><div class="ff-p-hdr">ELIMS</div><div class="ff-p-hdr">PTS</div>
           </div>
           <div class="ff-p-row">
             <div class="ff-p-rank"><span>${esc(n.rank ?? '—')}</span></div>
@@ -98,13 +100,13 @@ function renderResults() {
               ${team.logo_url ? `<img class="ff-p-team-logo" src="${esc(team.logo_url)}" alt="${esc(focusTeam)} logo" loading="lazy">` : '<span class="ff-p-team-logo-fallback">🏆</span>'}
               <span class="ff-p-team-name">${esc(focusTeam)}</span>
             </div>
+            <div class="ff-p-num">${esc(n.mp)}</div><div class="ff-p-num">${esc(n.booyahCount)}</div>
             <div class="ff-p-num">${esc(n.plc ?? '—')}</div>
             <div class="ff-p-num">${esc(n.kills ?? '—')}</div>
             <div class="ff-p-num">${esc(n.pts ?? '—')}</div>
           </div>
         </div>
         ${x.result ? `<p class="esports-result-text"><b>Result:</b> ${esc(x.result)}</p>` : ''}
-        ${isAdmin && x.slot_price ? `<div class="secret-slot-pill">🔒 Admin Only · Slot Price: ${esc(x.slot_price)}</div>` : ''}
         ${isAdmin ? `<div class="esports-result-actions"><a class="btn small ghost" href="/esports-admin">✏️ Edit in Admin</a></div>` : ''}
         ${x.image_url ? `<img class="result-media" src="${esc(x.image_url)}" alt="Match result image" loading="lazy">` : ''}
         ${x.video_url ? `<div class="highlight-label">★ Match highlight</div><video class="result-media" controls preload="metadata" src="${esc(x.video_url)}"></video>` : ''}

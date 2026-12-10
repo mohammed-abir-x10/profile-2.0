@@ -31,19 +31,20 @@ function renderThemePreview() {
   const plc = document.getElementById('plc_points').value || '9';
   const kills = document.getElementById('kills').value || '11';
   const pts = document.getElementById('total_points').value || '20';
+  const mp = document.getElementById('match_played').value || '1';
+  const booyah = document.getElementById('booyah_count').value || '0';
   const tag = team.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || 'ASH';
 
   previewBox.innerHTML = `
     <div class="parchment-head">
       <div class="parchment-meta-title">${esc(document.getElementById('match_name').value.trim() || 'STANDINGS')}</div>
-      <div class="p-col-hdr">PLC</div>
-      <div class="p-col-hdr">ELIMS</div>
-      <div class="p-col-hdr">PTS</div>
+      <div class="p-col-hdr">MP</div><div class="p-col-hdr">BOOYAH</div><div class="p-col-hdr">PLC</div><div class="p-col-hdr">ELIMS</div><div class="p-col-hdr">PTS</div>
     </div>
     <div class="p-row">
       <div class="p-rank"><span>${esc(rank)}</span></div>
       <div class="p-tag"><span>${esc(tag)}</span></div>
       <div class="p-team is-focus"><span>${esc(team)}</span></div>
+      <div class="p-num">${esc(mp)}</div><div class="p-num">${esc(booyah)}</div>
       <div class="p-num">${esc(plc)}</div>
       <div class="p-num">${esc(kills)}</div>
       <div class="p-num p-pts">${esc(pts)}</div>
@@ -69,7 +70,7 @@ function syncSummaryFromStats() {
   renderThemePreview();
 }
 
-['team_name', 'match_name', 'placement', 'plc_points', 'kills', 'total_points', 'is_booyah'].forEach(id => {
+['team_name', 'match_name', 'match_played', 'booyah_count', 'placement', 'plc_points', 'kills', 'total_points', 'is_booyah'].forEach(id => {
   const el = document.getElementById(id);
   if (el) {
     el.addEventListener('input', syncSummaryFromStats);
@@ -95,6 +96,8 @@ document.getElementById('fetchScoreboardBtn').addEventListener('click', async ()
     });
     const ex = res.extracted || {};
     if (ex.team_name) document.getElementById('team_name').value = ex.team_name;
+    if (ex.mp !== null && ex.mp !== undefined) document.getElementById('match_played').value = ex.mp;
+    if (ex.booyah !== null && ex.booyah !== undefined) document.getElementById('booyah_count').value = ex.booyah;
     if (ex.rank !== null && ex.rank !== undefined) document.getElementById('placement').value = ex.rank;
     if (ex.plc !== null && ex.plc !== undefined) document.getElementById('plc_points').value = ex.plc;
     if (ex.elims !== null && ex.elims !== undefined) document.getElementById('kills').value = ex.elims;
@@ -112,6 +115,7 @@ document.getElementById('fetchScoreboardBtn').addEventListener('click', async ()
 });
 
 function parsePlcFallback(item) {
+  if (item.plc_points !== null && item.plc_points !== undefined) return item.plc_points;
   if (item.result) {
     const m = String(item.result).match(/PLC\s*(\d+)/i);
     if (m) return Number(m[1]);
@@ -128,13 +132,14 @@ function startEdit(id) {
   document.getElementById('match_name').value = item.match_name || '';
   document.getElementById('team_name').value = item.team_name || 'ASHBORNE !!';
   document.getElementById('played_at').value = toDatetimeLocal(item.played_at);
+  document.getElementById('match_played').value = item.match_played ?? 1;
+  document.getElementById('booyah_count').value = item.booyah_count ?? (item.is_booyah ? 1 : 0);
   document.getElementById('placement').value = item.placement ?? '';
   document.getElementById('plc_points').value = parsePlcFallback(item);
   document.getElementById('kills').value = item.kills ?? '';
   document.getElementById('total_points').value = item.total_points ?? '';
   document.getElementById('is_booyah').checked = Boolean(item.is_booyah || Number(item.placement) === 1);
   document.getElementById('resultText').value = item.result || '';
-  document.getElementById('slot_price').value = item.slot_price || '';
   document.getElementById('existingImageUrl').value = item.image_url || '';
   document.getElementById('existingVideoUrl').value = item.video_url || '';
   document.getElementById('currentImageNote').textContent = item.image_url ? 'Existing image attached (upload new to replace)' : '';
@@ -181,7 +186,6 @@ async function load() {
             </p>
             <p class="muted" style="font-size:0.82rem;">
               ${new Date(x.played_at).toLocaleString()}
-              ${x.slot_price ? ` · <strong style="color:#fbbf24;">🔒 Slot Price: ${esc(x.slot_price)}</strong>` : ''}
             </p>
           </div>
           <div class="admin-row-actions">
@@ -226,7 +230,9 @@ form.onsubmit = async e => {
       match_name: fd.match_name,
       team_name: fd.team_name,
       result: fd.result,
-      slot_price: fd.slot_price,
+      match_played: fd.match_played,
+      booyah_count: fd.booyah_count,
+      plc_points: fd.plc_points,
       placement: fd.placement,
       kills: fd.kills,
       total_points: fd.total_points,
@@ -256,3 +262,73 @@ window.me.then(u => {
   }
   load();
 });
+
+// Private finance ledger: the endpoint enforces admin authorization on every request.
+const financeForm = document.getElementById('financeForm');
+const financeRows = document.getElementById('financeRows');
+const money = v => `৳${Number(v || 0).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function updateFinanceCalc() {
+  const price = Number(document.getElementById('financePrice').value || 0);
+  const slots = Number(document.getElementById('financeSlots').value || 0);
+  document.getElementById('financeCalc').textContent = `Scrim Total: ${money(price * slots)}`;
+}
+['financePrice', 'financeSlots'].forEach(id => document.getElementById(id).addEventListener('input', updateFinanceCalc));
+function clearFinanceForm() {
+  financeForm.reset();
+  document.getElementById('financeId').value = '';
+  document.getElementById('financeDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('financeMsg').textContent = '';
+  updateFinanceCalc();
+}
+async function loadFinance() {
+  try {
+    const data = await api('/api/esports-finance');
+    document.getElementById('financeOverall').textContent = `Overall Total Slot Cost: ${money(data.overall?.overall_total)} · Total Slots: ${Number(data.overall?.overall_slots || 0)}`;
+    financeRows.innerHTML = (data.entries || []).length ? data.entries.map(x => `
+      <div class="card admin-result-row" style="padding:14px;margin:8px 0;">
+        <div><b>${esc(x.scrim_name)}</b><p class="muted" style="margin:4px 0;">${esc(String(x.played_at).slice(0,10))} · Slot Price: ${money(x.slot_price)} · Slots Taken: ${esc(x.slots_taken)} · <strong>${money(x.total_cost)}</strong></p>${x.notes ? `<small class="muted">${esc(x.notes)}</small>` : ''}</div>
+        <div class="admin-row-actions"><button class="btn ghost small" type="button" data-fin-edit="${x.id}">Edit</button><button class="btn danger small" type="button" data-fin-del="${x.id}">Delete</button></div>
+      </div>`).join('') : '<p class="muted">No finance entries yet.</p>';
+    financeRows.querySelectorAll('[data-fin-edit]').forEach(btn => btn.onclick = () => {
+      const x = data.entries.find(e => Number(e.id) === Number(btn.dataset.finEdit));
+      if (!x) return;
+      document.getElementById('financeId').value = x.id;
+      document.getElementById('financeName').value = x.scrim_name;
+      document.getElementById('financeDate').value = String(x.played_at).slice(0,10);
+      document.getElementById('financePrice').value = x.slot_price;
+      document.getElementById('financeSlots').value = x.slots_taken;
+      document.getElementById('financeNotes').value = x.notes || '';
+      document.getElementById('financeSave').textContent = 'Update Finance Entry';
+      updateFinanceCalc();
+      financeForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    financeRows.querySelectorAll('[data-fin-del]').forEach(btn => btn.onclick = async () => {
+      if (!confirm('Delete this finance entry?')) return;
+      await api('/api/esports-finance', { json: { action: 'delete', id: btn.dataset.finDel } });
+      await loadFinance();
+    });
+  } catch (err) { financeRows.textContent = err.message; }
+}
+financeForm.onsubmit = async e => {
+  e.preventDefault();
+  const msg = document.getElementById('financeMsg');
+  const btn = document.getElementById('financeSave');
+  btn.disabled = true;
+  try {
+    await api('/api/esports-finance', { json: {
+      id: document.getElementById('financeId').value || undefined,
+      scrim_name: document.getElementById('financeName').value,
+      played_at: document.getElementById('financeDate').value,
+      slot_price: document.getElementById('financePrice').value,
+      slots_taken: document.getElementById('financeSlots').value,
+      notes: document.getElementById('financeNotes').value
+    }});
+    msg.textContent = 'Finance entry saved.';
+    clearFinanceForm();
+    await loadFinance();
+  } catch (err) { msg.textContent = err.message; }
+  finally { btn.disabled = false; }
+};
+document.getElementById('financeCancel').addEventListener('click', clearFinanceForm);
+clearFinanceForm();
+window.me.then(u => { if (u?.role === 'admin') { document.getElementById('financeSection').hidden = false; loadFinance(); } });
