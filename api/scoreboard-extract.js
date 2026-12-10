@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     if (!imgBuf.length || imgBuf.length > 4 * 1024 * 1024) throw new Error('Image is empty or exceeds 4 MB.');
 
     const visionPrompt = `Read this Free Fire standings screenshot. Find ONLY the row for team exactly matching or closest to: ${JSON.stringify(teamName)}. The RANK must be copied from the visible standings position; never calculate it. Extract MP, Booyah count, PLC, ELIMS, and PTS. Return ONLY JSON: {"team_name":string,"rank":number|null,"mp":number|null,"booyah":number|null,"plc":number|null,"elims":number|null,"total_points":number|null,"is_booyah":boolean}. If a field is not visible use null. Never invent values.`;
-    const model = process.env.HF_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct';
+    const model = process.env.HF_MODEL || 'inclusionAI/Ling-3.0-flash-VL:deepinfra';
     const r = await fetch('https://router.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
