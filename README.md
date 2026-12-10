@@ -11,7 +11,8 @@ Stack: plain HTML/CSS/JS in `public/`, API in `api/`, Neon Postgres (database), 
 4. **Settings → Environment Variables**, add:
    - `SESSION_SECRET` = random string, 32+ characters
    - `SETUP_TOKEN` = random string, 16+ characters (used once, to create the first admin)
-   - `HF_API_KEY` = your NEW Hugging Face token
+   - `GOOGLE_CLOUD_VISION_API_KEY` = your Google Cloud Vision API key (scoreboard OCR)
+   - `HF_API_KEY` = your Hugging Face token (image generation only)
 5. **Redeploy** (Deployments → ⋯ → Redeploy) so the env vars apply.
 6. Open `https://YOUR-SITE.vercel.app/setup`, create the admin account (needs `SETUP_TOKEN`).
 7. Log in → **Admin → Works** → add your work. Put your photo at `public/assets/images/profile.jpg` and push.
@@ -38,7 +39,7 @@ After deploying this version, run the latest `database.sql` in Neon SQL Editor (
 ## Esports scoreboard + private scrim finance update
 
 1. Run the updated `database.sql` in the Neon SQL Editor. It adds the PLC/MP/Booyah fields and the separate `esports_scrim_finance` ledger.
-2. In Vercel Environment Variables, keep `ASHBORNE_READ_WRITE_TOKEN` configured for temporary scoreboard image deletion and set `HF_API_KEY` for AI scoreboard OCR.
+2. In Vercel Environment Variables, keep `ASHBORNE_READ_WRITE_TOKEN` configured for temporary scoreboard image deletion and set `GOOGLE_CLOUD_VISION_API_KEY` for scoreboard OCR. `HF_API_KEY` remains for image generation only.
 3. Redeploy the project after updating the files.
 
 The finance API (`/api/esports-finance`) checks the signed-in user's admin role on every request. Finance entries are stored separately from public esports results and are not returned by `/api/esports`. The temporary OCR screenshot is deleted after processing; if OCR cannot extract a valid team row, the API returns an error instead of fabricated demo values.

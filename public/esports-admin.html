@@ -245,34 +245,6 @@
       <div class="publish-section-title">
         <span>02</span>
         <div>
-          <b>Scrim Slot & Finance Details</b>
-          <small>Optional scrim slot details are saved together with this match result in one submit.</small>
-        </div>
-      </div>
-      <input id="financeId" type="hidden">
-      <div class="form-two" id="scrimFinanceFields">
-        <div class="field">
-          <label for="scrimSlotPrice">Slot Price / Cost per Slot (৳)</label>
-          <input id="scrimSlotPrice" type="number" min="0" step="0.01" placeholder="e.g. 50">
-        </div>
-        <div class="field">
-          <label for="scrimSlotsTaken">Slots Taken</label>
-          <input id="scrimSlotsTaken" type="number" min="0" step="1" placeholder="e.g. 12">
-        </div>
-        <div class="field">
-          <label for="scrimIncome">Total Income Received (৳)</label>
-          <input id="scrimIncome" type="number" min="0" step="0.01" value="0">
-        </div>
-        <div class="field">
-          <label for="scrimFinanceNotes">Finance Notes (optional)</label>
-          <input id="scrimFinanceNotes" maxlength="500" placeholder="Optional notes">
-        </div>
-      </div>
-      <p id="scrimFinanceCalc" class="muted">Total Cost: ৳0.00 · Profit/Loss: ৳0.00</p>
-
-      <div class="publish-section-title">
-        <span>03</span>
-        <div>
           <b>Optional Highlight Video or Extra Media</b>
           <small>Raw scoreboard images are auto-deleted; the themed scoreboard card is generated automatically.</small>
         </div>
@@ -311,7 +283,17 @@
 
   <section class="published-admin" id="financeSection" hidden>
     <h2>🔒 Private Scrim Finance (Admin Only)</h2>
-    <p class="muted">Scrim slot prices, slots, income and profit/loss are submitted together with the match form above.</p>
+    <p class="muted">Cost per slot varies by scrim. Total cost = Cost per Slot × Slots Taken. Enter total income received to calculate net profit/loss. Amounts are in BDT (৳).</p>
+    <form id="financeForm" class="card ui-form" style="padding:16px;margin:12px 0;">
+      <input id="financeId" type="hidden">
+      <div class="form-two"><div class="field"><label for="financeName">Scrim Name</label><input id="financeName" required maxlength="150" placeholder="Scrim title"></div><div class="field"><label for="financeDate">Date</label><input id="financeDate" type="date" required></div></div>
+      <div class="form-two"><div class="field"><label for="financePrice">Cost per Slot (৳)</label><input id="financePrice" type="number" min="0" step="0.01" required></div><div class="field"><label for="financeSlots">Slots Taken</label><input id="financeSlots" type="number" min="0" step="1" required></div></div>
+      <div class="field"><label for="financeIncome">Total Income Received (৳)</label><input id="financeIncome" type="number" min="0" step="0.01" value="0" required></div>
+      <div class="field"><label for="financeNotes">Notes (optional)</label><input id="financeNotes" maxlength="500"></div>
+      <p id="financeCalc" class="muted">Cost: ৳0.00 · Profit/Loss: ৳0.00</p>
+      <div class="admin-row-actions"><button class="btn publish-submit" type="submit" id="financeSave">Save Finance Entry</button><button class="btn ghost" type="button" id="financeCancel">Clear</button></div>
+      <p id="financeMsg" class="publish-message" aria-live="polite"></p>
+    </form>
     <div id="financeOverall" class="card" style="padding:14px;margin-bottom:12px;">Overall Total Slot Cost: ৳0.00</div>
     <div id="financeRows"></div>
   </section>
