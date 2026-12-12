@@ -11,6 +11,9 @@
   let teamData = { team_name: 'Our Team', logo_url: null };
   let rosterMembers = [];
   let activeFilter = 'All';
+  let searchQuery = '';
+  let selectedPlayerFilter = '';
+  let selectedDateFilter = '';
   let activeDashTab = 'stats';
   let financeLoaded = false;
   let currentUser = null;
@@ -169,6 +172,30 @@
     }
   }
 
+
+  function populatePlayerFilterOptions() {
+    const sel = document.getElementById('historyPlayerFilter');
+    if (!sel) return;
+    const prev = sel.value;
+    const names = new Map();
+    for (const m of rosterMembers) {
+      const n = String(m.in_game_name || m.real_name || '').trim();
+      if (n) names.set(n.toLowerCase(), n);
+    }
+    for (const r of allResults) {
+      if (!r.played_by) continue;
+      String(r.played_by).split(',').map(s => s.trim()).filter(Boolean).forEach(n => {
+        if (!names.has(n.toLowerCase())) names.set(n.toLowerCase(), n);
+      });
+    }
+    const sorted = Array.from(names.values()).sort((a, b) => a.localeCompare(b));
+    sel.innerHTML = '<option value="">👤 All Players</option>' +
+      sorted.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if (prev && Array.from(names.values()).some(n => n.toLowerCase() === prev.toLowerCase())) {
+      sel.value = prev;
+    }
+  }
+
   function renderRoster() {
     if (!rosterGridEl) return;
     if (!rosterMembers.length) {
@@ -284,11 +311,48 @@
     `;
   }
 
+  function toLocalYmd(isoStr) {
+    if (!isoStr) return '';
+    const dt = new Date(isoStr);
+    if (Number.isNaN(dt.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+  }
+
   function renderResults() {
     if (!resultsEl) return;
-    const filtered = activeFilter === 'All'
-      ? allResults
-      : allResults.filter((r) => String(r.category || '').toLowerCase() === activeFilter.toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const pFilter = selectedPlayerFilter.trim().toLowerCase();
+    const dFilter = selectedDateFilter.trim();
+
+    const filtered = allResults.filter((r) => {
+      if (activeFilter !== 'All' && String(r.category || '').toLowerCase() !== activeFilter.toLowerCase()) {
+        return false;
+      }
+      if (pFilter) {
+        const players = String(r.played_by || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (!players.includes(pFilter)) return false;
+      }
+      if (dFilter) {
+        if (toLocalYmd(r.played_at) !== dFilter) return false;
+      }
+      if (q) {
+        const hay = [r.title, r.match_name, r.team_name, r.result, r.played_by, r.finance_notes]
+          .filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const resetBtn = document.getElementById('historyResetBtn');
+    if (resetBtn) {
+      resetBtn.hidden = !(q || pFilter || dFilter || activeFilter !== 'All');
+    }
+
+    const countEl = document.getElementById('filteredMatchCount');
+    if (countEl) {
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'MATCH' : 'MATCHES'}`;
+    }
 
     renderStats(filtered);
 
@@ -296,17 +360,47 @@
       resultsEl.innerHTML = `
         <div class="empty-results">
           <span>🎮</span>
-          <h3>No ${activeFilter === 'All' ? 'esports' : esc(activeFilter.toLowerCase())} results yet</h3>
-          <p>Match scorecards and results will appear here once published.</p>
+          <h3>No matching results found</h3>
+          <p>Try clearing filters or publish a new match/scrim result.</p>
         </div>
       `;
       return;
     }
 
+    const isAdmin = currentUser?.role === 'admin';
+
     resultsEl.innerHTML = filtered.map((r) => {
       const isScrim = String(r.category) === 'Scrim';
       const tagClass = isScrim ? 'result-tag scrim' : 'result-tag';
       const dateStr = r.played_at ? new Date(r.played_at).toLocaleString() : '';
+
+      let financeBadgeHtml = '';
+      if (isAdmin && isScrim && (r.slot_price !== undefined || r.total_income !== undefined)) {
+        const cost = Number(r.slot_price || 0) * Number(r.slots_taken || 0);
+        const income = Number(r.total_income || 0);
+        const net = income - cost;
+        const isPos = net >= 0;
+        const cls = isPos ? 'scrim-net-pill is-profit' : 'scrim-net-pill is-loss';
+        const sign = isPos ? '+' : '-';
+        financeBadgeHtml = `
+          <div class="scrim-finance-strip">
+            <span class="${cls}">${sign}${money(Math.abs(net))} ${isPos ? 'Profit' : 'Loss'}</span>
+            <span class="scrim-finance-detail">Cost ${money(cost)} · Income ${money(income)}</span>
+          </div>
+        `;
+      }
+
+      const lineupList = String(r.played_by || '').split(',').map(p => p.trim()).filter(Boolean);
+      const lineupHtml = lineupList.length
+        ? `
+          <div class="match-lineup-row">
+            <span class="match-lineup-label">Played by:</span>
+            <div class="match-lineup-tags">
+              ${lineupList.map(p => `<button type="button" class="lineup-tag lineup-tag-btn" data-quick-player="${esc(p)}" title="Filter matches by ${esc(p)}">${esc(p)}</button>`).join('')}
+            </div>
+          </div>
+        `
+        : '';
 
       const imgHtml = r.image_url && isSafeMediaUrl(r.image_url)
         ? `
@@ -335,20 +429,24 @@
           </div>
           <h3>${esc(r.title)}</h3>
           ${renderScoreboardCard(r)}
+          ${financeBadgeHtml}
           <p class="esports-result-text">${esc(r.result || '')}</p>
-          ${r.played_by ? `
-            <div class="match-lineup-row">
-              <span class="match-lineup-label">Played by:</span>
-              <div class="match-lineup-tags">
-                ${String(r.played_by).split(',').map(p => p.trim()).filter(Boolean).map(p => `<span class="lineup-tag">${esc(p)}</span>`).join('')}
-              </div>
-            </div>
-          ` : ''}
+          ${lineupHtml}
           ${imgHtml}
           ${vidHtml}
         </article>
       `;
     }).join('');
+
+    resultsEl.querySelectorAll('[data-quick-player]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.quickPlayer || '';
+        const sel = document.getElementById('historyPlayerFilter');
+        selectedPlayerFilter = selectedPlayerFilter.toLowerCase() === name.toLowerCase() ? '' : name;
+        if (sel) sel.value = selectedPlayerFilter;
+        renderResults();
+      });
+    });
   }
 
   async function loadTeam() {
@@ -357,6 +455,7 @@
       if (data.team) teamData = data.team;
       rosterMembers = Array.isArray(data.members) ? data.members : [];
       renderTeamHero();
+      populatePlayerFilterOptions();
       renderRoster();
       renderResults();
     } catch (err) {
@@ -371,6 +470,7 @@
     try {
       const data = await window.api('/api/esports');
       allResults = Array.isArray(data.results) ? data.results : [];
+      populatePlayerFilterOptions();
       renderResults();
     } catch (err) {
       resultsEl.innerHTML = `
@@ -599,12 +699,48 @@
     btn.addEventListener('click', () => openAdminDrawer(null));
   });
 
+
+  document.getElementById('historySearch')?.addEventListener('input', (e) => {
+    searchQuery = e.target.value || '';
+    renderResults();
+  });
+
+  document.getElementById('historyPlayerFilter')?.addEventListener('change', (e) => {
+    selectedPlayerFilter = e.target.value || '';
+    renderResults();
+  });
+
+  document.getElementById('historyDateFilter')?.addEventListener('change', (e) => {
+    selectedDateFilter = e.target.value || '';
+    renderResults();
+  });
+
+  document.getElementById('historyResetBtn')?.addEventListener('click', () => {
+    activeFilter = 'All';
+    searchQuery = '';
+    selectedPlayerFilter = '';
+    selectedDateFilter = '';
+    const sEl = document.getElementById('historySearch');
+    const pEl = document.getElementById('historyPlayerFilter');
+    const dEl = document.getElementById('historyDateFilter');
+    if (sEl) sEl.value = '';
+    if (pEl) pEl.value = '';
+    if (dEl) dEl.value = '';
+    document.querySelectorAll('.filter[data-filter]').forEach((b) => {
+      const isAll = b.dataset.filter === 'All';
+      b.classList.toggle('on', isAll);
+      b.classList.toggle('ghost', !isAll);
+    });
+    renderResults();
+  });
+
   bindAdminForms();
 
   (window.me || Promise.resolve(null)).then((user) => {
     currentUser = user;
     renderTeamHero();
     renderRoster();
+    renderResults();
   });
 
   loadTeam();

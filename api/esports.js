@@ -9,8 +9,20 @@ const optionalNumber = (value, label) => {
   return n;
 };
 
+let ensuredPlayedByCol = false;
+async function ensurePlayedByColumn() {
+  if (ensuredPlayedByCol) return;
+  try {
+    await sql`ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS played_by TEXT`;
+    ensuredPlayedByCol = true;
+  } catch (_) {
+    // Ignore if already exists or insufficient DDL permissions; column may already be migrated
+  }
+}
+
 export default async function handler(req, res) {
   try {
+    await ensurePlayedByColumn();
     const me = await getUser(req);
     const isAdmin = me?.role === 'admin';
 

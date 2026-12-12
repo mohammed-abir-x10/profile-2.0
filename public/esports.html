@@ -311,16 +311,30 @@
   <section class="results-section">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">MATCH CENTER</p>
+        <p class="eyebrow">MATCH & SCRIM HISTORY LOG</p>
         <h2>Tournaments & Scrims</h2>
-        <p class="muted">All published tournament & scrim results.</p>
+        <p class="muted">Search by match, filter by player or date, and inspect rank, profit/loss & playing lineup.</p>
+      </div>
+      <span class="roster-count" id="filteredMatchCount">0 MATCHES</span>
+    </div>
+
+    <div class="history-toolbar">
+      <div class="tabs esports-tabs" style="margin-bottom:0;">
+        <button class="btn small filter on" data-filter="All">All</button>
+        <button class="btn small ghost filter" data-filter="Tournament">Tournaments</button>
+        <button class="btn small ghost filter" data-filter="Scrim">Scrims</button>
+      </div>
+
+      <div class="history-filters">
+        <input id="historySearch" class="history-input" type="search" placeholder="🔍 Search match, title, notes…" aria-label="Search match history">
+        <select id="historyPlayerFilter" class="history-select" aria-label="Filter by player">
+          <option value="">👤 All Players</option>
+        </select>
+        <input id="historyDateFilter" class="history-input history-date" type="date" aria-label="Filter by date">
+        <button id="historyResetBtn" class="btn ghost small" type="button" hidden>✕ Reset</button>
       </div>
     </div>
-    <div class="tabs esports-tabs">
-      <button class="btn small filter on" data-filter="All">All results</button>
-      <button class="btn small ghost filter" data-filter="Tournament">Tournaments</button>
-      <button class="btn small ghost filter" data-filter="Scrim">Scrims</button>
-    </div>
+
     <div id="results" class="feature-grid esports-results"><p class="muted">Loading results…</p></div>
   </section>
 </main>
