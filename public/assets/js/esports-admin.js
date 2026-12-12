@@ -5,6 +5,27 @@ const extractStatus = document.getElementById('extractStatus');
 const previewBox = document.getElementById('liveThemePreview');
 let allResults = [];
 
+const money = v => `৳${Number(v || 0).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function updateResultFinanceCalc() {
+  const price = Number(document.getElementById('slot_price')?.value || 0);
+  const slots = Number(document.getElementById('slots_taken')?.value || 0);
+  const income = Number(document.getElementById('total_income')?.value || 0);
+  const cost = price * slots;
+  const profit = income - cost;
+  const out = document.getElementById('resultFinanceCalc');
+  if (out) out.textContent = `Total Cost: ${money(cost)} · Income: ${money(income)} · ${profit >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(profit))}`;
+}
+function syncFinanceVisibility() {
+  const isScrim = document.getElementById('category').value === 'Scrim';
+  const section = document.getElementById('resultFinanceFields');
+  if (section) section.hidden = !isScrim;
+  ['slot_price', 'slots_taken', 'total_income'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.required = isScrim;
+  });
+  updateResultFinanceCalc();
+}
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function upload(file) {
@@ -132,6 +153,11 @@ function startEdit(id) {
   document.getElementById('match_name').value = item.match_name || '';
   document.getElementById('team_name').value = item.team_name || 'ASHBORNE !!';
   document.getElementById('played_at').value = toDatetimeLocal(item.played_at);
+  document.getElementById('slot_price').value = item.slot_price ?? '';
+  document.getElementById('slots_taken').value = item.slots_taken ?? 0;
+  document.getElementById('total_income').value = item.total_income ?? 0;
+  document.getElementById('finance_notes').value = item.finance_notes || '';
+  syncFinanceVisibility();
   document.getElementById('match_played').value = item.match_played ?? 1;
   document.getElementById('booyah_count').value = item.booyah_count ?? (item.is_booyah ? 1 : 0);
   document.getElementById('placement').value = item.placement ?? '';
@@ -154,6 +180,11 @@ function startEdit(id) {
 function resetFormMode() {
   form.reset();
   document.getElementById('team_name').value = 'ASHBORNE !!';
+  document.getElementById('slot_price').value = '';
+  document.getElementById('slots_taken').value = '0';
+  document.getElementById('total_income').value = '0';
+  document.getElementById('finance_notes').value = '';
+  syncFinanceVisibility();
   document.getElementById('resultId').value = '';
   document.getElementById('existingImageUrl').value = '';
   document.getElementById('existingVideoUrl').value = '';
@@ -184,6 +215,7 @@ async function load() {
               ${x.total_points !== null && x.total_points !== undefined ? `${esc(x.total_points)} PTS · ` : ''}
               ${esc(x.result)}
             </p>
+            ${x.category === 'Scrim' ? `<p class="muted" style="font-size:0.82rem;margin:4px 0;">Finance: ${money(Number(x.slot_price || 0) * Number(x.slots_taken || 0))} cost · ${money(x.total_income)} income · ${Number(x.total_income || 0) - (Number(x.slot_price || 0) * Number(x.slots_taken || 0)) >= 0 ? 'Profit' : 'Loss'} ${money(Math.abs(Number(x.total_income || 0) - Number(x.slot_price || 0) * Number(x.slots_taken || 0)))}</p>` : ''}
             <p class="muted" style="font-size:0.82rem;">
               ${new Date(x.played_at).toLocaleString()}
             </p>
@@ -204,7 +236,8 @@ async function load() {
         if (confirm('Delete this result?')) {
           await api('/api/esports', { json: { action: 'delete', id: b.dataset.del } });
           if (Number(document.getElementById('resultId').value) === Number(b.dataset.del)) resetFormMode();
-          load();
+          await load();
+          await loadFinance();
         }
       };
     });
@@ -230,6 +263,10 @@ form.onsubmit = async e => {
       match_name: fd.match_name,
       team_name: fd.team_name,
       result: fd.result,
+      slot_price: fd.category === 'Scrim' ? fd.slot_price : 0,
+      slots_taken: fd.category === 'Scrim' ? fd.slots_taken : 0,
+      total_income: fd.category === 'Scrim' ? fd.total_income : 0,
+      finance_notes: fd.category === 'Scrim' ? fd.finance_notes : '',
       match_played: fd.match_played,
       booyah_count: fd.booyah_count,
       plc_points: fd.plc_points,
@@ -245,7 +282,8 @@ form.onsubmit = async e => {
     resetFormMode();
     msg.textContent = 'Saved successfully! Overall Free Fire stats and Esports Hub are updated.';
     if (window.showToast) window.showToast('Match saved & stats recalculated!');
-    load();
+    await load();
+    await loadFinance();
   } catch (err) {
     msg.textContent = err.message;
   } finally {
@@ -255,85 +293,43 @@ form.onsubmit = async e => {
 
 renderThemePreview();
 
+// Finance is calculated from the Scrim result rows; this panel is read-only.
+['slot_price', 'slots_taken', 'total_income'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateResultFinanceCalc);
+});
+document.getElementById('category').addEventListener('change', syncFinanceVisibility);
+syncFinanceVisibility();
+
+async function loadFinance() {
+  const overall = document.getElementById('financeOverall');
+  const rows = document.getElementById('financeRows');
+  if (!overall || !rows) return;
+  try {
+    const data = await api('/api/esports-finance');
+    const totals = data.overall || {};
+    const profit = Number(totals.overall_profit || 0);
+    overall.textContent = `Total Cost: ${money(totals.overall_total)} · Total Income: ${money(totals.overall_income)} · ${profit >= 0 ? 'Overall Profit' : 'Overall Loss'}: ${money(Math.abs(profit))} · Slots Taken: ${Number(totals.overall_slots || 0)} · Scrims: ${Number(totals.scrims_count || 0)}`;
+    rows.innerHTML = (data.entries || []).length ? data.entries.map(x => `
+      <div class="card admin-result-row" style="padding:14px;margin:8px 0;">
+        <div>
+          <b>${esc(x.scrim_name)}</b>
+          <p class="muted" style="margin:4px 0;">${new Date(x.played_at).toLocaleString()} · Cost/Slot: ${money(x.slot_price)} · Slots: ${esc(x.slots_taken)} · Cost: ${money(x.total_cost)} · Income: ${money(x.total_income)} · <strong>${Number(x.net_profit || 0) >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(Number(x.net_profit || 0)))}</strong></p>
+          ${x.notes ? `<small class="muted">${esc(x.notes)}</small>` : ''}
+        </div>
+      </div>`).join('') : '<p class="muted">No Scrim finance data yet. Publish a Scrim result to add finance details.</p>';
+  } catch (err) {
+    overall.textContent = err.message;
+  }
+}
+
 window.me.then(u => {
   if (!u || u.role !== 'admin') {
     form.innerHTML = '<div class="flash err">Admin access required. Sign in with an administrator account to publish or edit esports results.</div>';
+    const finance = document.getElementById('financeOverview');
+    if (finance) finance.hidden = true;
     return;
   }
   load();
+  loadFinance();
 });
-
-// Private finance ledger: the endpoint enforces admin authorization on every request.
-const financeForm = document.getElementById('financeForm');
-const financeRows = document.getElementById('financeRows');
-const money = v => `৳${Number(v || 0).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-function updateFinanceCalc() {
-  const price = Number(document.getElementById('financePrice').value || 0);
-  const slots = Number(document.getElementById('financeSlots').value || 0);
-  const income = Number(document.getElementById('financeIncome').value || 0);
-  const cost = price * slots, profit = income - cost;
-  document.getElementById('financeCalc').textContent = `Total Cost: ${money(cost)} · Income: ${money(income)} · ${profit >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(profit))}`;
-}
-['financePrice', 'financeSlots', 'financeIncome'].forEach(id => document.getElementById(id).addEventListener('input', updateFinanceCalc));
-function clearFinanceForm() {
-  financeForm.reset();
-  document.getElementById('financeId').value = '';
-  document.getElementById('financeDate').value = new Date().toISOString().slice(0,10);
-  document.getElementById('financeMsg').textContent = '';
-  document.getElementById('financeSave').textContent = 'Save Finance Entry';
-  updateFinanceCalc();
-}
-async function loadFinance() {
-  try {
-    const data = await api('/api/esports-finance');
-    document.getElementById('financeOverall').textContent = `Total Cost: ${money(data.overall?.overall_total)} · Total Income: ${money(data.overall?.overall_income)} · ${Number(data.overall?.overall_profit || 0) >= 0 ? 'Overall Profit' : 'Overall Loss'}: ${money(Math.abs(Number(data.overall?.overall_profit || 0)))} · Slots Taken: ${Number(data.overall?.overall_slots || 0)} · Scrims: ${Number(data.overall?.scrims_count || 0)}`;
-    financeRows.innerHTML = (data.entries || []).length ? data.entries.map(x => `
-      <div class="card admin-result-row" style="padding:14px;margin:8px 0;">
-        <div><b>${esc(x.scrim_name)}</b><p class="muted" style="margin:4px 0;">${esc(String(x.played_at).slice(0,10))} · Cost/Slot: ${money(x.slot_price)} · Slots: ${esc(x.slots_taken)} · Cost: ${money(x.total_cost)} · Income: ${money(x.total_income)} · <strong>${Number(x.net_profit || 0) >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(Number(x.net_profit || 0)))}</strong></p>${x.notes ? `<small class="muted">${esc(x.notes)}</small>` : ''}</div>
-        <div class="admin-row-actions"><button class="btn ghost small" type="button" data-fin-edit="${x.id}">Edit</button><button class="btn danger small" type="button" data-fin-del="${x.id}">Delete</button></div>
-      </div>`).join('') : '<p class="muted">No finance entries yet.</p>';
-    financeRows.querySelectorAll('[data-fin-edit]').forEach(btn => btn.onclick = () => {
-      const x = data.entries.find(e => Number(e.id) === Number(btn.dataset.finEdit));
-      if (!x) return;
-      document.getElementById('financeId').value = x.id;
-      document.getElementById('financeName').value = x.scrim_name;
-      document.getElementById('financeDate').value = String(x.played_at).slice(0,10);
-      document.getElementById('financePrice').value = x.slot_price;
-      document.getElementById('financeSlots').value = x.slots_taken;
-      document.getElementById('financeIncome').value = x.total_income ?? 0;
-      document.getElementById('financeNotes').value = x.notes || '';
-      document.getElementById('financeSave').textContent = 'Update Finance Entry';
-      updateFinanceCalc();
-      financeForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    financeRows.querySelectorAll('[data-fin-del]').forEach(btn => btn.onclick = async () => {
-      if (!confirm('Delete this finance entry?')) return;
-      await api('/api/esports-finance', { json: { action: 'delete', id: btn.dataset.finDel } });
-      await loadFinance();
-    });
-  } catch (err) { financeRows.textContent = err.message; }
-}
-financeForm.onsubmit = async e => {
-  e.preventDefault();
-  const msg = document.getElementById('financeMsg');
-  const btn = document.getElementById('financeSave');
-  btn.disabled = true;
-  try {
-    await api('/api/esports-finance', { json: {
-      id: document.getElementById('financeId').value || undefined,
-      scrim_name: document.getElementById('financeName').value,
-      played_at: document.getElementById('financeDate').value,
-      slot_price: document.getElementById('financePrice').value,
-      total_income: document.getElementById('financeIncome').value,
-      slots_taken: document.getElementById('financeSlots').value,
-      notes: document.getElementById('financeNotes').value
-    }});
-    msg.textContent = 'Finance entry saved.';
-    clearFinanceForm();
-    await loadFinance();
-  } catch (err) { msg.textContent = err.message; }
-  finally { btn.disabled = false; }
-};
-document.getElementById('financeCancel').addEventListener('click', clearFinanceForm);
-clearFinanceForm();
-window.me.then(u => { if (u?.role === 'admin') { document.getElementById('financeSection').hidden = false; loadFinance(); } });

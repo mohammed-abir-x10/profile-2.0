@@ -2,6 +2,12 @@ import { sql } from '../lib/db.js';
 import { getUser, send, sameOrigin, body, fail } from '../lib/auth.js';
 
 const validUrl = v => !v || (/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(v));
+const optionalNumber = (value, label) => {
+  if (value === '' || value === null || value === undefined) return 0;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`${label} must be a valid non-negative number.`);
+  return n;
+};
 
 export default async function handler(req, res) {
   try {
@@ -10,7 +16,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const rows = isAdmin
-        ? await sql`SELECT id, title, category, match_name, team_name, result, slot_price, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`
+        ? await sql`SELECT id, title, category, match_name, team_name, result, slot_price, slots_taken, total_income, finance_notes, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`
         : await sql`SELECT id, title, category, match_name, team_name, result, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`;
       return send(res, 200, { results: rows, isAdmin });
     }
@@ -36,7 +42,6 @@ export default async function handler(req, res) {
     const result = String(b.result || '').trim().slice(0, 500);
     const played = String(b.played_at || '');
     const team = String(b.team_name || '').trim().slice(0, 150);
-    const slotPrice = String(b.slot_price || '').trim().slice(0, 60);
     const placement = b.placement === '' || b.placement === null || b.placement === undefined ? null : Math.max(1, parseInt(b.placement, 10) || 0) || null;
     const matchPlayed = Math.min(20, Math.max(1, parseInt(b.match_played, 10) || 1));
     const booyahCount = Math.min(matchPlayed, Math.max(0, parseInt(b.booyah_count, 10) || 0));
@@ -46,6 +51,15 @@ export default async function handler(req, res) {
     const isBooyah = b.is_booyah === true || b.is_booyah === 'true' || placement === 1;
     const image = String(b.image_url || '').trim();
     const video = String(b.video_url || '').trim();
+
+    let slotPrice = 0, slotsTaken = 0, totalIncome = 0, financeNotes = '';
+    if (category === 'Scrim') {
+      slotPrice = optionalNumber(b.slot_price, 'Cost per slot');
+      slotsTaken = optionalNumber(b.slots_taken, 'Slots taken');
+      totalIncome = optionalNumber(b.total_income, 'Total income');
+      financeNotes = String(b.finance_notes || '').trim().slice(0, 500);
+      if (!Number.isInteger(slotsTaken)) return send(res, 422, { error: 'Slots taken must be a whole number.' });
+    }
 
     if (!title || !match || !result || !played) {
       return send(res, 422, { error: 'Title, match, result and match date/time are required.' });
@@ -71,7 +85,10 @@ export default async function handler(req, res) {
             match_name = ${match},
             team_name = ${team || null},
             result = ${result},
-            slot_price = ${slotPrice || null},
+            slot_price = ${slotPrice},
+            slots_taken = ${slotsTaken},
+            total_income = ${totalIncome},
+            finance_notes = ${financeNotes || null},
             placement = ${placement},
             match_played = ${matchPlayed},
             booyah_count = ${booyahCount},
@@ -87,20 +104,24 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, id });
     }
 
-    await sql`
+    const inserted = await sql`
       INSERT INTO esports_results(
         title, category, match_name, team_name, result,
-        slot_price, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah,
+        slot_price, slots_taken, total_income, finance_notes,
+        placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah,
         played_at, image_url, video_url
       )
       VALUES(
         ${title}, ${category}, ${match}, ${team || null}, ${result},
-        ${slotPrice || null}, ${placement}, ${matchPlayed}, ${booyahCount}, ${plcPoints}, ${kills}, ${totalPoints}, ${isBooyah},
+        ${slotPrice}, ${slotsTaken}, ${totalIncome}, ${financeNotes || null},
+        ${placement}, ${matchPlayed}, ${booyahCount}, ${plcPoints}, ${kills}, ${totalPoints}, ${isBooyah},
         ${d.toISOString()}, ${image || null}, ${video || null}
       )
+      RETURNING id
     `;
-    return send(res, 200, { ok: true });
+    return send(res, 200, { ok: true, id: inserted[0]?.id });
   } catch (e) {
+    if (e.message?.includes('must be a valid non-negative')) return send(res, 422, { error: e.message });
     fail(res, e);
   }
 }
