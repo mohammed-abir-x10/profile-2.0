@@ -11,7 +11,46 @@
   let teamData = { team_name: 'Our Team', logo_url: null };
   let rosterMembers = [];
   let activeFilter = 'All';
+  let activeDashTab = 'stats';
+  let financeLoaded = false;
   let currentUser = null;
+
+  const money = (v) => `৳${Number(v || 0).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  function openAdminDrawer(mode) {
+    const drawer = document.getElementById('teamAdminDrawer');
+    const teamForm = document.getElementById('teamForm');
+    const memberForm = document.getElementById('memberForm');
+    const teamBtn = document.getElementById('toggleTeamFormBtn');
+    const memberBtn = document.getElementById('toggleMemberFormBtn');
+    if (!drawer || !teamForm || !memberForm) return;
+
+    const isSameOpen = !drawer.hidden && (
+      (mode === 'team' && !teamForm.hidden) ||
+      (mode === 'member' && !memberForm.hidden)
+    );
+
+    if (!mode || isSameOpen) {
+      drawer.hidden = true;
+      teamForm.hidden = true;
+      memberForm.hidden = true;
+      if (teamBtn) { teamBtn.classList.remove('on'); teamBtn.setAttribute('aria-expanded', 'false'); }
+      if (memberBtn) { memberBtn.classList.remove('on'); memberBtn.setAttribute('aria-expanded', 'false'); }
+      return;
+    }
+
+    drawer.hidden = false;
+    teamForm.hidden = mode !== 'team';
+    memberForm.hidden = mode !== 'member';
+    if (teamBtn) {
+      teamBtn.classList.toggle('on', mode === 'team');
+      teamBtn.setAttribute('aria-expanded', String(mode === 'team'));
+    }
+    if (memberBtn) {
+      memberBtn.classList.toggle('on', mode === 'member');
+      memberBtn.setAttribute('aria-expanded', String(mode === 'member'));
+    }
+  }
 
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({
@@ -116,11 +155,16 @@
         ? '<a class="btn publish-btn" href="/esports-admin">＋ Publish Match Result</a>'
         : '';
     }
+    const dashTabs = document.getElementById('dashModeTabs');
+    if (dashTabs) {
+      dashTabs.hidden = !isAdmin;
+    }
     if (teamAdminEl) {
       teamAdminEl.hidden = !isAdmin;
       if (isAdmin) {
         const nameInput = document.getElementById('teamNameInput');
         if (nameInput && !nameInput.value) nameInput.value = teamData.team_name || '';
+        if (!financeLoaded) loadFinanceDashboard();
       }
     }
   }
@@ -181,6 +225,7 @@
           document.getElementById('memberPhone').value = member.contact_phone || '';
           document.getElementById('memberNotes').value = member.private_notes || '';
           document.getElementById('memberActive').checked = member.is_active !== false;
+          openAdminDrawer('member');
           document.getElementById('memberForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
       });
@@ -434,6 +479,116 @@
       });
       renderResults();
     });
+  });
+
+  async function loadFinanceDashboard() {
+    const breakdownEl = document.getElementById('esportsFinanceBreakdown');
+    if (!breakdownEl) return;
+    try {
+      const data = await window.api('/api/esports-finance');
+      financeLoaded = true;
+      const totals = data.overall || {};
+      const profit = Number(totals.overall_profit || 0);
+      const isProfit = profit >= 0;
+
+      const setFin = (id, val, color) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(val);
+        if (color) el.style.color = color;
+      };
+
+      setFin('finTotalCost', money(totals.overall_total));
+      setFin('finTotalIncome', money(totals.overall_income));
+      setFin('finNetProfit', money(Math.abs(profit)), isProfit ? '#10b981' : '#f43f5e');
+      setFin('finNetLabel', isProfit ? 'OVERALL PROFIT' : 'OVERALL LOSS');
+      setFin('finTotalSlots', Number(totals.overall_slots || 0));
+      setFin('finScrimsCount', Number(totals.scrims_count || 0));
+
+      const entries = Array.isArray(data.entries) ? data.entries : [];
+      if (!entries.length) {
+        breakdownEl.innerHTML = '<p class="muted" style="margin:0;">No Scrim finance entries yet. Publish a Scrim result in Match Manager to track costs & income.</p>';
+        return;
+      }
+
+      breakdownEl.innerHTML = `
+        <details class="finance-details">
+          <summary>View Scrim-by-Scrim Finance Breakdown (${entries.length})</summary>
+          <div class="finance-mini-list">
+            ${entries.map((x) => {
+              const net = Number(x.net_profit || 0);
+              const netClr = net >= 0 ? '#10b981' : '#f43f5e';
+              const netTag = net >= 0 ? 'Profit' : 'Loss';
+              const dateStr = x.played_at ? new Date(x.played_at).toLocaleDateString() : '';
+              return `
+                <div class="finance-mini-row">
+                  <div>
+                    <b>${esc(x.scrim_name || 'Scrim')}</b>
+                    <span class="muted"> · ${esc(dateStr)} (${esc(x.slots_taken)} slot${Number(x.slots_taken) === 1 ? '' : 's'} @ ${money(x.slot_price)})</span>
+                    ${x.notes ? `<div class="muted" style="font-size:0.78rem;margin-top:2px;">${esc(x.notes)}</div>` : ''}
+                  </div>
+                  <div class="finance-mini-nums">
+                    <span>Cost <b>${money(x.total_cost)}</b></span>
+                    <span>Income <b>${money(x.total_income)}</b></span>
+                    <span style="color:${netClr};font-weight:700;">${netTag}: ${money(Math.abs(net))}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </details>
+      `;
+    } catch (err) {
+      breakdownEl.innerHTML = `<p class="muted">${esc(err.message)}</p>`;
+    }
+  }
+
+  function switchDashTab(tab) {
+    activeDashTab = tab === 'finance' ? 'finance' : 'stats';
+    const statsPane = document.getElementById('dashStatsPane');
+    const financePane = document.getElementById('dashFinancePane');
+    const headingEl = statsPane?.closest('section')?.querySelector('h2');
+    const subEl = statsPane?.closest('section')?.querySelector('p.muted');
+
+    if (statsPane) statsPane.hidden = activeDashTab !== 'stats';
+    if (financePane) financePane.hidden = activeDashTab !== 'finance';
+
+    if (headingEl) {
+      headingEl.textContent = activeDashTab === 'finance' ? 'Scrim Finance Dashboard' : 'Lifetime Free Fire Stats';
+    }
+    if (subEl) {
+      subEl.textContent = activeDashTab === 'finance'
+        ? 'Private admin summary of Scrim slot costs, income, and net profit/loss.'
+        : 'Auto-calculated from all published matches.';
+    }
+    if (calcFilterLabelEl) {
+      calcFilterLabelEl.textContent = activeDashTab === 'finance'
+        ? 'ADMIN ONLY'
+        : (activeFilter === 'All' ? 'ALL MATCHES' : `${activeFilter.toUpperCase()}S`);
+    }
+
+    document.querySelectorAll('[data-dash-tab]').forEach((b) => {
+      const active = b.dataset.dashTab === activeDashTab;
+      b.classList.toggle('on', active);
+      b.classList.toggle('ghost', !active);
+    });
+
+    if (activeDashTab === 'finance' && !financeLoaded) {
+      loadFinanceDashboard();
+    }
+  }
+
+  document.querySelectorAll('[data-dash-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchDashTab(btn.dataset.dashTab));
+  });
+
+  document.getElementById('toggleTeamFormBtn')?.addEventListener('click', () => openAdminDrawer('team'));
+  document.getElementById('toggleMemberFormBtn')?.addEventListener('click', () => {
+    resetMemberForm();
+    openAdminDrawer('member');
+  });
+  document.querySelectorAll('[data-close-admin-drawer]').forEach((btn) => {
+    btn.addEventListener('click', () => openAdminDrawer(null));
   });
 
   bindAdminForms();

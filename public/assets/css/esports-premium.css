@@ -872,3 +872,132 @@
     width: 100%;
   }
 }
+
+
+/* ===== Collapsible Admin Control Center Bar & Drawer ===== */
+.esports-page .team-admin {
+  padding: 16px 20px;
+  margin: 0 0 28px;
+}
+
+.esports-page .team-admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.esports-page .team-admin-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.esports-page .team-admin-bar-info strong {
+  display: block;
+  font-size: 0.98rem;
+  color: #fff;
+}
+
+.esports-page .team-admin-bar-info small {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.esports-page .admin-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(108, 99, 255, 0.22);
+  color: #c8baff;
+  border: 1px solid rgba(108, 99, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.esports-page .team-admin-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.esports-page .team-admin-bar-actions .btn.on {
+  background: linear-gradient(135deg, #6c63ff, #5548e5);
+  color: #fff;
+  border-color: transparent;
+}
+
+.esports-page .team-admin-drawer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.esports-page .team-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+/* ===== Integrated Finance Dashboard Tab in Esports Hub ===== */
+.esports-page .finance-breakdown-drawer {
+  margin: -14px 0 28px;
+}
+
+.esports-page .finance-details {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.esports-page .finance-details summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffd666;
+  user-select: none;
+}
+
+.esports-page .finance-mini-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.esports-page .finance-mini-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(14, 17, 28, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.85rem;
+}
+
+.esports-page .finance-mini-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .esports-page .team-admin-bar-actions {
+    width: 100%;
+  }
+  .esports-page .team-admin-bar-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

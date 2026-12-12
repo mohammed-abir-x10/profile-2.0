@@ -194,48 +194,82 @@
     <div id="adminPublishSlot" class="team-hero-actions"></div>
   </section>
 
-  <!-- Overall Team Games Calculator -->
+  <!-- Overall Team Games & Finance Dashboard -->
   <section class="results-section" style="margin-top:0;padding-top:0;border-top:none;">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">OVERALL TEAM CALCULATOR</p>
+        <p class="eyebrow">TEAM PERFORMANCE & FINANCE DASHBOARD</p>
         <h2>Lifetime Free Fire Stats</h2>
         <p class="muted">Auto-calculated from all published matches.</p>
       </div>
-      <span class="roster-count" id="calcFilterLabel">ALL MATCHES</span>
+      <div class="dashboard-switcher" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div id="dashModeTabs" class="tabs esports-tabs" style="margin-bottom:0;" hidden>
+          <button class="btn small on" type="button" data-dash-tab="stats">📊 Match Stats</button>
+          <button class="btn small ghost" type="button" data-dash-tab="finance">💰 Scrim Finance</button>
+        </div>
+        <span class="roster-count" id="calcFilterLabel">ALL MATCHES</span>
+      </div>
     </div>
-    <div class="ff-overall-panel" id="overallStats">
-      <div class="ff-stat-card"><b id="statMatches">0</b><span>TOTAL GAMES</span></div>
-      <div class="ff-stat-card"><b id="statBooyahs" style="color:#10b981;">0</b><span>BOOYAHS</span></div>
-      <div class="ff-stat-card"><b id="statTop1" style="color:#fbbf24;">0</b><span>TOP 1 FINISHES</span></div>
-      <div class="ff-stat-card"><b id="statKills" style="color:#f43f5e;">0</b><span>TOTAL ELIMS</span></div>
-      <div class="ff-stat-card"><b id="statPlc" style="color:#f59e0b;">0</b><span>TOTAL PLC</span></div>
-      <div class="ff-stat-card"><b id="statPoints" style="color:#ffb800;">0</b><span>TOTAL PTS</span></div>
-      <div class="ff-stat-card"><b id="statAvgRank" style="color:#a78bfa;">—</b><span>AVG RANK</span></div>
-      <div class="ff-stat-card"><b id="statWinRate" style="color:#38bdf8;">0%</b><span>BOOYAH RATE</span></div>
+
+    <div id="dashStatsPane">
+      <div class="ff-overall-panel" id="overallStats">
+        <div class="ff-stat-card"><b id="statMatches">0</b><span>TOTAL GAMES</span></div>
+        <div class="ff-stat-card"><b id="statBooyahs" style="color:#10b981;">0</b><span>BOOYAHS</span></div>
+        <div class="ff-stat-card"><b id="statTop1" style="color:#fbbf24;">0</b><span>TOP 1 FINISHES</span></div>
+        <div class="ff-stat-card"><b id="statKills" style="color:#f43f5e;">0</b><span>TOTAL ELIMS</span></div>
+        <div class="ff-stat-card"><b id="statPlc" style="color:#f59e0b;">0</b><span>TOTAL PLC</span></div>
+        <div class="ff-stat-card"><b id="statPoints" style="color:#ffb800;">0</b><span>TOTAL PTS</span></div>
+        <div class="ff-stat-card"><b id="statAvgRank" style="color:#a78bfa;">—</b><span>AVG RANK</span></div>
+        <div class="ff-stat-card"><b id="statWinRate" style="color:#38bdf8;">0%</b><span>BOOYAH RATE</span></div>
+      </div>
+    </div>
+
+    <div id="dashFinancePane" hidden>
+      <div class="ff-overall-panel" id="esportsFinanceCards">
+        <div class="ff-stat-card"><b id="finTotalCost" style="color:#f59e0b;">৳0.00</b><span>TOTAL COST</span></div>
+        <div class="ff-stat-card"><b id="finTotalIncome" style="color:#38bdf8;">৳0.00</b><span>TOTAL INCOME</span></div>
+        <div class="ff-stat-card"><b id="finNetProfit" style="color:#10b981;">৳0.00</b><span id="finNetLabel">OVERALL PROFIT</span></div>
+        <div class="ff-stat-card"><b id="finTotalSlots" style="color:#a78bfa;">0</b><span>SLOTS TAKEN</span></div>
+        <div class="ff-stat-card"><b id="finScrimsCount" style="color:#ffb800;">0</b><span>SCRIMS PLAYED</span></div>
+      </div>
+      <div id="esportsFinanceBreakdown" class="finance-breakdown-drawer"></div>
     </div>
   </section>
 
   <section id="teamAdmin" class="team-admin card" hidden>
-    <div class="team-admin-heading">
-      <div>
-        <p class="eyebrow">ADMIN CONTROL CENTER</p>
-        <h2>Manage team & roster</h2>
-        <p class="muted">Only admins see this panel. Edit team logo, name and roster members here.</p>
+    <div class="team-admin-bar">
+      <div class="team-admin-bar-info">
+        <span class="admin-pill">ADMIN</span>
+        <div>
+          <strong>Team & Roster Control</strong>
+          <small class="muted">Collapsed by default — click an option to open its form.</small>
+        </div>
       </div>
-      <a class="btn publish-btn" href="/esports-admin">＋ Publish / Edit Match</a>
+      <div class="team-admin-bar-actions">
+        <button id="toggleTeamFormBtn" class="btn ghost small" type="button" aria-expanded="false">⚙️ Edit Team Info</button>
+        <button id="toggleMemberFormBtn" class="btn ghost small" type="button" aria-expanded="false">➕ Add / Edit Player</button>
+        <a class="btn small publish-btn" href="/esports-admin">＋ Publish Match</a>
+      </div>
     </div>
-    <div class="team-admin-grid">
-      <form id="teamForm" class="team-editor">
-        <h3>Team identity</h3>
+
+    <div id="teamAdminDrawer" class="team-admin-drawer" hidden>
+      <form id="teamForm" class="team-editor" hidden>
+        <div class="team-editor-head">
+          <h3>Team identity</h3>
+          <button type="button" class="btn ghost small" data-close-admin-drawer>✕ Close</button>
+        </div>
         <label>Team name<input id="teamNameInput" maxlength="100" required placeholder="Your team name"></label>
         <label>Team logo<input id="teamLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
         <small class="muted">PNG, JPG, WEBP or GIF · Max 4 MB</small>
         <button class="btn" type="submit">Save team profile</button>
         <p id="teamMsg" class="publish-message"></p>
       </form>
-      <form id="memberForm" class="team-editor">
-        <h3 id="memberFormTitle">Add roster member</h3>
+
+      <form id="memberForm" class="team-editor" hidden>
+        <div class="team-editor-head">
+          <h3 id="memberFormTitle">Add roster member</h3>
+          <button type="button" class="btn ghost small" data-close-admin-drawer>✕ Close</button>
+        </div>
         <input id="memberId" type="hidden"><input id="memberPhotoCurrent" type="hidden">
         <div class="form-two">
           <label>Real name<input id="memberReal" required maxlength="100"></label>
