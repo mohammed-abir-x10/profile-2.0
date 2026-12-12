@@ -38,6 +38,7 @@ function render(works) {
 }
 
 async function load(type) {
+  grid.style.transition = "opacity .2s ease";
   grid.style.opacity = ".5";
   try {
     const data = await api(`/api/works?type=${encodeURIComponent(type)}`);
@@ -57,6 +58,7 @@ async function load(type) {
     grid.textContent = err.message;
   } finally {
     grid.style.opacity = "1";
+    grid.setAttribute("aria-busy", "false");
   }
 }
 

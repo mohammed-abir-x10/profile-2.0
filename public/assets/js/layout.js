@@ -8,6 +8,14 @@
     document.head.appendChild(link);
   }
 
+  // Make sure the premium layer is present on every page (static <link> normally covers it)
+  if (!document.querySelector('link[href*="/css/premium.css"]')) {
+    const prem = document.createElement('link');
+    prem.rel = 'stylesheet';
+    prem.href = '/assets/css/premium.css';
+    document.head.appendChild(prem);
+  }
+
   // Toast helper
   window.showToast = function (msg, duration = 3000) {
     let box = document.getElementById('toastContainer');
@@ -69,10 +77,46 @@
   item('dashboard', '/dashboard', 'Dashboard');
   document.body.prepend(nav);
 
-  nav.querySelector('.nav-toggle').addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    nav.querySelector('.nav-toggle').setAttribute('aria-expanded', String(open));
-  });
+  const toggle = nav.querySelector('.nav-toggle');
+  function setMenu(open) {
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? '✕' : '☰';
+  }
+  toggle.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+  // close the mobile menu after choosing a page, pressing Escape, or tapping outside
+  links.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  document.addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) setMenu(false); });
+
+  // glass navbar gets denser once the page scrolls
+  let navTick = false;
+  function navState() {
+    nav.classList.toggle('is-scrolled', window.scrollY > 12);
+    navTick = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!navTick) { navTick = true; requestAnimationFrame(navState); }
+  }, { passive: true });
+  navState();
+
+  // cursor spotlight on cards (mouse/trackpad only, throttled to one update per frame)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let spot = null, sx = 0, sy = 0, spotTick = false;
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card');
+      if (!card) return;
+      spot = card; sx = e.clientX; sy = e.clientY;
+      if (spotTick) return;
+      spotTick = true;
+      requestAnimationFrame(() => {
+        const r = spot.getBoundingClientRect();
+        spot.style.setProperty('--mx', (sx - r.left) + 'px');
+        spot.style.setProperty('--my', (sy - r.top) + 'px');
+        spotTick = false;
+      });
+    }, { passive: true });
+  }
 
   // IntersectionObserver for smooth scroll reveal
   const io = new IntersectionObserver((entries) => {
