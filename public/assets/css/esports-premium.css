@@ -1,0 +1,752 @@
+/* =========================================================
+   ESPORTS PREMIUM — Beautiful, Simple, Easy Manual Control
+   ========================================================= */
+
+.esports-page,
+.esports-admin-page {
+  --ff-gold: #ffb800;
+  --ff-gold-soft: rgba(255, 184, 0, 0.14);
+  --ff-gold-border: rgba(255, 184, 0, 0.35);
+  --surface: rgba(20, 24, 40, 0.85);
+  --surface-2: rgba(26, 30, 48, 0.9);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ----- Hero ----- */
+.esports-page .team-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(22px, 4vw, 36px);
+  margin-bottom: 28px;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 70% 80% at 10% 20%, rgba(255, 184, 0, 0.12), transparent 55%),
+    linear-gradient(145deg, rgba(28, 32, 52, 0.95), rgba(16, 18, 30, 0.98));
+  border: 1px solid rgba(255, 184, 0, 0.18);
+  box-shadow: var(--shadow);
+  animation: fadeSlideUp 0.55s var(--ease) both;
+}
+
+.esports-page .team-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.esports-page .team-logo {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 84px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(145deg, #2a2f48, #1a1d2e);
+  border: 2px solid var(--ff-gold-border);
+  font-size: 2.2rem;
+  box-shadow: 0 0 28px rgba(255, 184, 0, 0.2);
+  transition: transform 0.3s var(--ease);
+}
+
+.esports-page .team-logo:hover {
+  transform: scale(1.05) rotate(-2deg);
+}
+
+.esports-page .team-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111522;
+}
+
+.esports-page .team-brand h1 {
+  font-family: 'Space Grotesk', 'Poppins', sans-serif;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  margin: 0 0 6px;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #fff 20%, #ffd666);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.esports-page .team-brand .eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--ff-gold);
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.esports-page .team-hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ----- Overall Stats Panel ----- */
+.esports-page .ff-overall-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin: 8px 0 32px;
+}
+
+.esports-page .ff-stat-card {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 18px 14px;
+  text-align: center;
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+  animation: fadeSlideUp 0.5s var(--ease) both;
+}
+
+.esports-page .ff-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--ff-gold-border);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.esports-page .ff-stat-card b {
+  display: block;
+  font-size: clamp(1.5rem, 4vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 6px;
+  color: var(--ff-gold);
+}
+
+.esports-page .ff-stat-card span {
+  font-size: 0.72rem;
+  color: var(--secondary-text-clr, #9aa2be);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ----- Section Headings ----- */
+.esports-page .section-heading,
+.esports-admin-page .esports-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.esports-page .section-heading h2,
+.esports-admin-page .esports-heading h1 {
+  margin: 0 0 4px;
+  font-family: 'Space Grotesk', 'Poppins', sans-serif;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+}
+
+.esports-page .section-heading .eyebrow,
+.esports-admin-page .esports-heading .eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--ff-gold);
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.esports-page .roster-count {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: #ffd666;
+  border: 1px solid var(--ff-gold-border);
+  background: var(--ff-gold-soft);
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+/* ----- Roster Cards ----- */
+.esports-page .roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+
+.esports-page .roster-card {
+  display: flex;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(30, 34, 54, 0.95), rgba(18, 20, 34, 0.98));
+  min-width: 0;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
+  animation: fadeSlideUp 0.5s var(--ease) both;
+}
+
+.esports-page .roster-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--ff-gold-border);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+.esports-page .roster-photo {
+  width: 78px;
+  height: 92px;
+  flex: 0 0 78px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #2b3046;
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  border: 1px solid rgba(255, 184, 0, 0.2);
+}
+
+.esports-page .roster-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.esports-page .roster-role {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #ffd666;
+  font-weight: 800;
+}
+
+.esports-page .roster-info h3 {
+  margin: 5px 0 4px;
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+
+.esports-page .roster-info p {
+  margin: 0 0 8px;
+  color: var(--secondary-text-clr, #9aa2be);
+  font-size: 0.88rem;
+}
+
+.esports-page .roster-uid {
+  font-size: 0.8rem;
+  color: #c8c9ff;
+  overflow-wrap: anywhere;
+}
+
+/* ----- Result Cards ----- */
+.esports-page .esports-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+
+.esports-page .esports-card {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-width: 0;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+  animation: fadeSlideUp 0.5s var(--ease) both;
+}
+
+.esports-page .esports-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--ff-gold-border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.esports-page .esports-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.esports-page .result-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.esports-page .result-card-top time {
+  font-size: 0.8rem;
+  color: var(--secondary-text-clr, #9aa2be);
+}
+
+.esports-page .esports-card .result-media {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  margin-top: 14px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #0e111c;
+  border: 1px solid #2a2f45;
+}
+
+/* Tabs */
+.esports-page .esports-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.esports-page .esports-tabs .btn {
+  border-radius: 999px;
+  font-size: 0.88rem;
+  padding: 8px 16px;
+}
+
+.esports-page .esports-tabs .btn.on {
+  background: linear-gradient(135deg, #ffb800, #f59e0b);
+  color: #111;
+  border: none;
+  font-weight: 700;
+}
+
+/* ----- Parchment Scoreboard (cleaned) ----- */
+.esports-page .ff-parchment-card {
+  margin: 14px 0 0;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(168, 130, 75, 0.18), transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(130, 96, 52, 0.2), transparent 48%),
+    linear-gradient(155deg, #f3ebd8 0%, #eadec5 55%, #dfd1b2 100%);
+  color: #14161a;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  font-family: 'Arial Narrow', Impact, 'Segoe UI', sans-serif;
+  overflow: hidden;
+}
+
+.esports-page .ff-p-top,
+.esports-page .ff-p-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1.3fr) repeat(5, minmax(26px, 0.55fr));
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+
+.esports-page .ff-p-top { margin-bottom: 8px; }
+
+.esports-page .ff-p-heading {
+  grid-column: 1 / span 2;
+  padding: 5px 6px;
+  color: #171717;
+  font-size: 0.76rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.esports-page .ff-p-hdr {
+  display: block;
+  padding: 5px 2px;
+  background: #ffb800;
+  color: #171717;
+  border-radius: 3px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 900;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.esports-page .ff-p-rank {
+  background: #14161b;
+  color: #fff;
+  font-weight: 900;
+  font-style: italic;
+  text-align: center;
+  padding: 6px 0;
+  transform: skewX(-10deg);
+  border-radius: 3px;
+}
+
+.esports-page .ff-p-rank span { display: inline-block; transform: skewX(10deg); }
+
+.esports-page .ff-p-team-cell {
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  background: linear-gradient(100deg, #ffc72c, #f0ad00);
+  color: #111215;
+  transform: skewX(-8deg);
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.esports-page .ff-p-team-logo,
+.esports-page .ff-p-team-logo-fallback {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  object-fit: contain;
+  border-radius: 5px;
+  background: rgba(20, 22, 27, 0.12);
+  transform: skewX(8deg);
+}
+
+.esports-page .ff-p-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  transform: skewX(8deg);
+}
+
+.esports-page .ff-p-num {
+  font-weight: 900;
+  font-style: italic;
+  font-size: 0.95rem;
+  text-align: center;
+  color: #14161b;
+}
+
+.esports-page .secret-slot-pill {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ----- Admin Panel (on public page) ----- */
+.esports-page .team-admin {
+  margin: 0 0 36px;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: var(--radius);
+  border: 1px solid rgba(108, 99, 255, 0.25);
+  background: linear-gradient(145deg, rgba(33, 30, 59, 0.9), rgba(20, 22, 38, 0.95));
+}
+
+.esports-page .team-admin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px;
+}
+
+.esports-page .team-editor {
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(16, 18, 30, 0.7);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.esports-page .team-editor h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.esports-page .team-editor label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: #d0d4e8;
+  font-weight: 500;
+}
+
+.esports-page .team-editor input:not([type=checkbox]),
+.esports-page .team-editor textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #3a4058;
+  border-radius: 10px;
+  background: #101421;
+  color: #e8e9f0;
+  font: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.esports-page .team-editor input:focus,
+.esports-page .team-editor textarea:focus {
+  border-color: #6c63ff;
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+  outline: none;
+}
+
+.esports-page .team-editor .form-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.esports-page .private-fields {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed rgba(168, 130, 255, 0.4);
+  border-radius: 12px;
+  background: rgba(80, 60, 140, 0.12);
+}
+
+.esports-page .private-fields > b {
+  font-size: 0.82rem;
+  color: #c8baff;
+}
+
+.esports-page .active-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  flex-direction: row !important;
+}
+
+.esports-page .form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ----- Admin Page (esports-admin) ----- */
+.esports-admin-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  color: var(--secondary-text-clr, #9aa2be);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.esports-admin-page .back-link:hover {
+  color: #fff;
+}
+
+.esports-admin-page .admin-publish-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.esports-admin-page .publish-form {
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.esports-admin-page .publish-section-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 8px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.esports-admin-page .publish-section-title span {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffb800, #f59e0b);
+  color: #111;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.esports-admin-page .publish-section-title b {
+  display: block;
+  font-size: 1.02rem;
+  margin-bottom: 2px;
+}
+
+.esports-admin-page .publish-section-title small {
+  color: var(--secondary-text-clr, #9aa2be);
+  font-size: 0.82rem;
+}
+
+.esports-admin-page .ff-extractor-box {
+  border: 1px dashed var(--ff-gold-border);
+  background: var(--ff-gold-soft);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0 20px;
+}
+
+.esports-admin-page .ff-extractor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.esports-admin-page .ff-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 184, 0, 0.2);
+  color: #ffd000;
+  border: 1px solid var(--ff-gold-border);
+}
+
+.esports-admin-page .form-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.esports-admin-page .form-four {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.esports-admin-page .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.esports-admin-page .field label {
+  font-size: 0.86rem;
+  color: #c4c8dc;
+  font-weight: 500;
+}
+
+.esports-admin-page .field input,
+.esports-admin-page .field select,
+.esports-admin-page .field textarea {
+  padding: 11px 13px;
+  border: 1px solid #3a4058;
+  border-radius: 10px;
+  background: #101421;
+  color: #e8e9f0;
+  font: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.esports-admin-page .field input:focus,
+.esports-admin-page .field select:focus,
+.esports-admin-page .field textarea:focus {
+  border-color: #6c63ff;
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+  outline: none;
+}
+
+.esports-admin-page .secret-box {
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.esports-admin-page .secret-box b {
+  color: #fbbf24;
+  font-size: 0.85rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* Parchment preview on admin */
+.esports-admin-page .parchment-board {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(168, 130, 75, 0.18), transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(130, 96, 52, 0.2), transparent 48%),
+    linear-gradient(155deg, #f3ebd8 0%, #eadec5 55%, #dfd1b2 100%);
+  color: #14161a;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  font-family: 'Arial Narrow', Impact, 'Segoe UI', sans-serif;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .esports-page .team-admin-grid,
+  .esports-admin-page .admin-publish-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .esports-page .team-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .esports-page .team-logo {
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+    border-radius: 16px;
+  }
+  .esports-page .ff-overall-panel {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .esports-page .ff-stat-card {
+    padding: 14px 10px;
+  }
+  .esports-page .ff-stat-card b {
+    font-size: 1.4rem;
+  }
+  .esports-page .team-editor .form-two,
+  .esports-admin-page .form-two,
+  .esports-admin-page .form-four {
+    grid-template-columns: 1fr;
+  }
+  .esports-page .roster-grid {
+    grid-template-columns: 1fr;
+  }
+  .esports-page .ff-p-top,
+  .esports-page .ff-p-row {
+    grid-template-columns: 24px minmax(0, 1.2fr) repeat(5, minmax(22px, 0.5fr));
+    gap: 3px;
+  }
+  .esports-page .ff-p-team-name {
+    font-size: 0.68rem;
+  }
+  .esports-page .ff-p-num {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esports-page *,
+  .esports-admin-page * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
