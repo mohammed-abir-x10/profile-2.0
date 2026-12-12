@@ -1,3 +1,73 @@
+
+let rosterOptions = [];
+const lineupPickerEl = document.getElementById('lineupPicker');
+const playedByInputEl = document.getElementById('played_by');
+
+function getSelectedLineup() {
+  if (!playedByInputEl) return [];
+  return Array.from(new Set(
+    String(playedByInputEl.value || '').split(',').map(s => s.trim()).filter(Boolean)
+  ));
+}
+
+function syncLineupChips() {
+  if (!lineupPickerEl) return;
+  const selected = new Set(getSelectedLineup().map(s => s.toLowerCase()));
+  lineupPickerEl.querySelectorAll('[data-player-chip]').forEach(btn => {
+    const name = String(btn.dataset.playerChip || '').trim().toLowerCase();
+    const active = selected.has(name);
+    btn.classList.toggle('is-picked', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setSelectedLineup(names) {
+  const cleanList = Array.from(new Set(
+    (Array.isArray(names) ? names : String(names || '').split(','))
+      .map(s => String(s || '').trim()).filter(Boolean)
+  ));
+  if (playedByInputEl) playedByInputEl.value = cleanList.join(', ');
+  syncLineupChips();
+}
+
+function renderLineupPicker() {
+  if (!lineupPickerEl) return;
+  if (!rosterOptions.length) {
+    lineupPickerEl.innerHTML = '<span class="muted" style="font-size:0.8rem;">No roster players found — type names below or add players in Esports Hub.</span>';
+    return;
+  }
+  lineupPickerEl.innerHTML = rosterOptions.map(m => {
+    const label = m.in_game_name || m.real_name || 'Player';
+    const sub = m.member_role ? ` · ${m.member_role}` : '';
+    return `<button type="button" class="lineup-chip" data-player-chip="${esc(label)}" aria-pressed="false">${esc(label)}<small>${esc(sub)}</small></button>`;
+  }).join('');
+
+  lineupPickerEl.querySelectorAll('[data-player-chip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const player = String(btn.dataset.playerChip || '').trim();
+      if (!player) return;
+      const current = getSelectedLineup();
+      const idx = current.findIndex(x => x.toLowerCase() === player.toLowerCase());
+      if (idx >= 0) current.splice(idx, 1);
+      else current.push(player);
+      setSelectedLineup(current);
+    });
+  });
+  syncLineupChips();
+}
+
+async function loadRosterForLineup() {
+  try {
+    const d = await api('/api/esports-team');
+    rosterOptions = Array.isArray(d.members) ? d.members : [];
+    renderLineupPicker();
+  } catch (_) {
+    if (lineupPickerEl) lineupPickerEl.innerHTML = '';
+  }
+}
+
+playedByInputEl?.addEventListener('input', syncLineupChips);
+
 const form = document.getElementById('resultForm');
 const msg = document.getElementById('msg');
 const list = document.getElementById('adminResults');
@@ -165,6 +235,7 @@ function startEdit(id) {
   document.getElementById('kills').value = item.kills ?? '';
   document.getElementById('total_points').value = item.total_points ?? '';
   document.getElementById('is_booyah').checked = Boolean(item.is_booyah || Number(item.placement) === 1);
+  setSelectedLineup(item.played_by || '');
   document.getElementById('resultText').value = item.result || '';
   document.getElementById('existingImageUrl').value = item.image_url || '';
   document.getElementById('existingVideoUrl').value = item.video_url || '';
@@ -185,6 +256,7 @@ function resetFormMode() {
   document.getElementById('total_income').value = '0';
   document.getElementById('finance_notes').value = '';
   syncFinanceVisibility();
+  setSelectedLineup([]);
   document.getElementById('resultId').value = '';
   document.getElementById('existingImageUrl').value = '';
   document.getElementById('existingVideoUrl').value = '';
@@ -213,7 +285,7 @@ async function load() {
               ${x.placement ? `Rank #${esc(x.placement)} · ` : ''}
               ${x.kills !== null && x.kills !== undefined ? `${esc(x.kills)} ELIMS · ` : ''}
               ${x.total_points !== null && x.total_points !== undefined ? `${esc(x.total_points)} PTS · ` : ''}
-              ${esc(x.result)}
+              ${esc(x.result)}${x.played_by ? ` · <b>Played by:</b> ${esc(x.played_by)}` : ''}
             </p>
             ${x.category === 'Scrim' ? `<p class="muted" style="font-size:0.82rem;margin:4px 0;">Finance: ${money(Number(x.slot_price || 0) * Number(x.slots_taken || 0))} cost · ${money(x.total_income)} income · ${Number(x.total_income || 0) - (Number(x.slot_price || 0) * Number(x.slots_taken || 0)) >= 0 ? 'Profit' : 'Loss'} ${money(Math.abs(Number(x.total_income || 0) - Number(x.slot_price || 0) * Number(x.slots_taken || 0)))}</p>` : ''}
             <p class="muted" style="font-size:0.82rem;">
@@ -262,6 +334,7 @@ form.onsubmit = async e => {
       category: fd.category,
       match_name: fd.match_name,
       team_name: fd.team_name,
+      played_by: getSelectedLineup(),
       result: fd.result,
       slot_price: fd.category === 'Scrim' ? fd.slot_price : 0,
       slots_taken: fd.category === 'Scrim' ? fd.slots_taken : 0,
@@ -355,6 +428,7 @@ window.me.then(u => {
     if (finance) finance.hidden = true;
     return;
   }
+  loadRosterForLineup();
   load();
   loadFinance();
 });

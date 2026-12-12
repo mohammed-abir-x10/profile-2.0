@@ -1001,3 +1001,82 @@
     justify-content: center;
   }
 }
+
+/* ===== Per-Match Playing Lineup (Played By) ===== */
+.esports-admin-page .lineup-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.esports-admin-page .lineup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #3a4058;
+  background: #101421;
+  color: #d6daee;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.esports-admin-page .lineup-chip small {
+  color: var(--secondary-text-clr, #9aa2be);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.esports-admin-page .lineup-chip:hover {
+  border-color: var(--ff-gold);
+}
+
+.esports-admin-page .lineup-chip.is-picked {
+  background: linear-gradient(135deg, #ffb800, #f59e0b);
+  color: #111;
+  border-color: transparent;
+}
+
+.esports-admin-page .lineup-chip.is-picked small {
+  color: rgba(17, 17, 17, 0.75);
+}
+
+.esports-page .match-lineup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.esports-page .match-lineup-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary-text-clr, #9aa2be);
+}
+
+.esports-page .match-lineup-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.esports-page .lineup-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(255, 184, 0, 0.12);
+  color: #ffd666;
+  border: 1px solid rgba(255, 184, 0, 0.28);
+}

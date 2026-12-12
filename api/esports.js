@@ -16,8 +16,8 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const rows = isAdmin
-        ? await sql`SELECT id, title, category, match_name, team_name, result, slot_price, slots_taken, total_income, finance_notes, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`
-        : await sql`SELECT id, title, category, match_name, team_name, result, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`;
+        ? await sql`SELECT id, title, category, match_name, team_name, result, played_by, slot_price, slots_taken, total_income, finance_notes, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`
+        : await sql`SELECT id, title, category, match_name, team_name, result, played_by, placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah, played_at, image_url, video_url, created_at FROM esports_results ORDER BY played_at DESC LIMIT 200`;
       return send(res, 200, { results: rows, isAdmin });
     }
 
@@ -42,6 +42,13 @@ export default async function handler(req, res) {
     const result = String(b.result || '').trim().slice(0, 500);
     const played = String(b.played_at || '');
     const team = String(b.team_name || '').trim().slice(0, 150);
+    const rawPlayedBy = Array.isArray(b.played_by)
+      ? b.played_by
+      : String(b.played_by || '').split(',');
+    const playedByList = Array.from(new Set(
+      rawPlayedBy.map(x => String(x || '').trim()).filter(Boolean)
+    )).slice(0, 12);
+    const playedBy = playedByList.length ? playedByList.join(', ') : null;
     const placement = b.placement === '' || b.placement === null || b.placement === undefined ? null : Math.max(1, parseInt(b.placement, 10) || 0) || null;
     const matchPlayed = Math.min(20, Math.max(1, parseInt(b.match_played, 10) || 1));
     const booyahCount = Math.min(matchPlayed, Math.max(0, parseInt(b.booyah_count, 10) || 0));
@@ -85,6 +92,7 @@ export default async function handler(req, res) {
             match_name = ${match},
             team_name = ${team || null},
             result = ${result},
+            played_by = ${playedBy},
             slot_price = ${slotPrice},
             slots_taken = ${slotsTaken},
             total_income = ${totalIncome},
@@ -106,13 +114,13 @@ export default async function handler(req, res) {
 
     const inserted = await sql`
       INSERT INTO esports_results(
-        title, category, match_name, team_name, result,
+        title, category, match_name, team_name, result, played_by,
         slot_price, slots_taken, total_income, finance_notes,
         placement, match_played, booyah_count, plc_points, kills, total_points, is_booyah,
         played_at, image_url, video_url
       )
       VALUES(
-        ${title}, ${category}, ${match}, ${team || null}, ${result},
+        ${title}, ${category}, ${match}, ${team || null}, ${result}, ${playedBy},
         ${slotPrice}, ${slotsTaken}, ${totalIncome}, ${financeNotes || null},
         ${placement}, ${matchPlayed}, ${booyahCount}, ${plcPoints}, ${kills}, ${totalPoints}, ${isBooyah},
         ${d.toISOString()}, ${image || null}, ${video || null}

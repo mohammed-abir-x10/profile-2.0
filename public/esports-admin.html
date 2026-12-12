@@ -240,6 +240,14 @@
       </label>
 
       <div class="field">
+        <label>Played By (Select Squad / Lineup)</label>
+        <div id="lineupPicker" class="lineup-picker">
+          <span class="muted" style="font-size:0.82rem;">Loading roster…</span>
+        </div>
+        <input id="played_by" name="played_by" type="text" maxlength="300" placeholder="Or type names separated by comma (e.g. Abir, Rifat, Sajib, Nabil)">
+      </div>
+
+      <div class="field">
         <label for="resultText">Match Summary / Result Note</label>
         <textarea id="resultText" name="result" required maxlength="500" placeholder="e.g. #1 Booyah · PLC 9 · 11 ELIMS · 20 PTS"></textarea>
       </div>

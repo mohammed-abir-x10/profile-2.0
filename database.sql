@@ -132,3 +132,6 @@ CREATE INDEX IF NOT EXISTS esports_scrim_finance_date ON esports_scrim_finance(p
 
 -- Finance revenue/profit reporting migration (safe to run more than once).
 ALTER TABLE esports_scrim_finance ADD COLUMN IF NOT EXISTS total_income NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (total_income >= 0);
+
+-- Per-match / scrim playing lineup (safe to run more than once).
+ALTER TABLE esports_results ADD COLUMN IF NOT EXISTS played_by TEXT;

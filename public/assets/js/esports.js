@@ -336,6 +336,14 @@
           <h3>${esc(r.title)}</h3>
           ${renderScoreboardCard(r)}
           <p class="esports-result-text">${esc(r.result || '')}</p>
+          ${r.played_by ? `
+            <div class="match-lineup-row">
+              <span class="match-lineup-label">Played by:</span>
+              <div class="match-lineup-tags">
+                ${String(r.played_by).split(',').map(p => p.trim()).filter(Boolean).map(p => `<span class="lineup-tag">${esc(p)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
           ${imgHtml}
           ${vidHtml}
         </article>
