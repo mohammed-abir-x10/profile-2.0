@@ -750,3 +750,125 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== Scrim Finance Overview (fixed layout, no scroll trap) ===== */
+#financeOverview {
+  margin-top: 36px;
+  padding-top: 8px;
+  min-width: 0;
+  overflow: visible;
+}
+
+#financeOverall {
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin-bottom: 16px !important;
+  overflow: visible;
+}
+
+.finance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.finance-stat {
+  background: rgba(20, 24, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+  min-width: 0;
+}
+
+.finance-stat span {
+  display: block;
+  font-size: 0.72rem;
+  color: #9aa2be;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.finance-stat b {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffd666;
+  overflow-wrap: anywhere;
+}
+
+.finance-row-card {
+  background: rgba(20, 24, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 0 0 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.finance-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.finance-row-title {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.finance-row-date {
+  font-size: 0.8rem;
+  color: #9aa2be;
+}
+
+.finance-row-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.86rem;
+  color: #b0b5c8;
+}
+
+.finance-row-stats span {
+  white-space: nowrap;
+}
+
+.finance-row-stats b {
+  color: #e8e9f0;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.finance-profit {
+  margin-left: auto;
+}
+
+.finance-notes {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .finance-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finance-row-stats {
+    gap: 6px 10px;
+    font-size: 0.8rem;
+  }
+  .finance-profit {
+    margin-left: 0;
+    width: 100%;
+  }
+}

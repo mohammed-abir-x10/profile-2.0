@@ -309,15 +309,40 @@ async function loadFinance() {
     const data = await api('/api/esports-finance');
     const totals = data.overall || {};
     const profit = Number(totals.overall_profit || 0);
-    overall.textContent = `Total Cost: ${money(totals.overall_total)} · Total Income: ${money(totals.overall_income)} · ${profit >= 0 ? 'Overall Profit' : 'Overall Loss'}: ${money(Math.abs(profit))} · Slots Taken: ${Number(totals.overall_slots || 0)} · Scrims: ${Number(totals.scrims_count || 0)}`;
-    rows.innerHTML = (data.entries || []).length ? data.entries.map(x => `
-      <div class="card admin-result-row" style="padding:14px;margin:8px 0;">
-        <div>
-          <b>${esc(x.scrim_name)}</b>
-          <p class="muted" style="margin:4px 0;">${new Date(x.played_at).toLocaleString()} · Cost/Slot: ${money(x.slot_price)} · Slots: ${esc(x.slots_taken)} · Cost: ${money(x.total_cost)} · Income: ${money(x.total_income)} · <strong>${Number(x.net_profit || 0) >= 0 ? 'Profit' : 'Loss'}: ${money(Math.abs(Number(x.net_profit || 0)))}</strong></p>
-          ${x.notes ? `<small class="muted">${esc(x.notes)}</small>` : ''}
+    const profitLabel = profit >= 0 ? 'Overall Profit' : 'Overall Loss';
+    const profitColor = profit >= 0 ? '#22c55e' : '#ef4444';
+
+    // Clean card grid — avoids long single-line text that blocks scrolling
+    overall.innerHTML = `
+      <div class="finance-summary-grid">
+        <div class="finance-stat"><span>Total Cost</span><b>${money(totals.overall_total)}</b></div>
+        <div class="finance-stat"><span>Total Income</span><b>${money(totals.overall_income)}</b></div>
+        <div class="finance-stat"><span>${profitLabel}</span><b style="color:${profitColor}">${money(Math.abs(profit))}</b></div>
+        <div class="finance-stat"><span>Slots Taken</span><b>${Number(totals.overall_slots || 0)}</b></div>
+        <div class="finance-stat"><span>Scrims</span><b>${Number(totals.scrims_count || 0)}</b></div>
+      </div>`;
+
+    rows.innerHTML = (data.entries || []).length ? data.entries.map(x => {
+      const net = Number(x.net_profit || 0);
+      const netLabel = net >= 0 ? 'Profit' : 'Loss';
+      const netColor = net >= 0 ? '#22c55e' : '#ef4444';
+      const dateStr = new Date(x.played_at).toLocaleString();
+      return `
+      <div class="finance-row-card">
+        <div class="finance-row-top">
+          <b class="finance-row-title">${esc(x.scrim_name || 'Scrim')}</b>
+          <time class="finance-row-date">${esc(dateStr)}</time>
         </div>
-      </div>`).join('') : '<p class="muted">No Scrim finance data yet. Publish a Scrim result to add finance details.</p>';
+        <div class="finance-row-stats">
+          <span>Cost/Slot <b>${money(x.slot_price)}</b></span>
+          <span>Slots <b>${esc(x.slots_taken)}</b></span>
+          <span>Cost <b>${money(x.total_cost)}</b></span>
+          <span>Income <b>${money(x.total_income)}</b></span>
+          <span class="finance-profit">${netLabel} <b style="color:${netColor}">${money(Math.abs(net))}</b></span>
+        </div>
+        ${x.notes ? `<small class="muted finance-notes">${esc(x.notes)}</small>` : ''}
+      </div>`;
+    }).join('') : '<p class="muted">No Scrim finance data yet. Publish a Scrim result to add finance details.</p>';
   } catch (err) {
     overall.textContent = err.message;
   }
