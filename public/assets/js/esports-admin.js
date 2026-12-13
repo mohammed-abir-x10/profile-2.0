@@ -275,6 +275,7 @@ async function load() {
   try {
     const d = await api('/api/esports');
     allResults = d.results || [];
+    if (!list) return; // Publish-only page: no published list UI
     list.innerHTML = allResults.length
       ? allResults.map(x => `
         <div class="card admin-result-row">
@@ -287,7 +288,6 @@ async function load() {
               ${x.total_points !== null && x.total_points !== undefined ? `${esc(x.total_points)} PTS · ` : ''}
               ${esc(x.result)}${x.played_by ? ` · <b>Played by:</b> ${esc(x.played_by)}` : ''}
             </p>
-            ${x.category === 'Scrim' ? `<p class="muted" style="font-size:0.82rem;margin:4px 0;">Finance: ${money(Number(x.slot_price || 0) * Number(x.slots_taken || 0))} cost · ${money(x.total_income)} income · ${Number(x.total_income || 0) - (Number(x.slot_price || 0) * Number(x.slots_taken || 0)) >= 0 ? 'Profit' : 'Loss'} ${money(Math.abs(Number(x.total_income || 0) - Number(x.slot_price || 0) * Number(x.slots_taken || 0)))}</p>` : ''}
             <p class="muted" style="font-size:0.82rem;">
               ${new Date(x.played_at).toLocaleString()}
             </p>
@@ -309,12 +309,12 @@ async function load() {
           await api('/api/esports', { json: { action: 'delete', id: b.dataset.del } });
           if (Number(document.getElementById('resultId').value) === Number(b.dataset.del)) resetFormMode();
           await load();
-          await loadFinance();
+          if (typeof loadFinance === 'function') await loadFinance();
         }
       };
     });
   } catch (e) {
-    list.textContent = e.message;
+    if (list) list.textContent = e.message;
   }
 }
 
@@ -351,12 +351,13 @@ form.onsubmit = async e => {
       image_url: uploadedImg || fd.image_url || '',
       video_url: uploadedVid || fd.video_url || '',
     };
+    const wasEdit = Boolean(fd.id);
     await api('/api/esports', { json: payload });
-    resetFormMode();
-    msg.textContent = 'Saved successfully! Overall Free Fire stats and Esports Hub are updated.';
-    if (window.showToast) window.showToast('Match saved & stats recalculated!');
-    await load();
-    await loadFinance();
+    msg.textContent = 'Saved successfully! Redirecting to Esports Hub…';
+    if (window.showToast) window.showToast(wasEdit ? 'Match updated!' : 'Match published!');
+    // Always return to results list (edit + publish)
+    setTimeout(() => { location.href = '/esports'; }, 600);
+    return;
   } catch (err) {
     msg.textContent = err.message;
   } finally {
@@ -421,14 +422,24 @@ async function loadFinance() {
   }
 }
 
-window.me.then(u => {
+window.me.then(async u => {
   if (!u || u.role !== 'admin') {
-    form.innerHTML = '<div class="flash err">Admin access required. Sign in with an administrator account to publish or edit esports results.</div>';
+    if (form) form.innerHTML = '<div class="flash err">Admin access required. Sign in with an administrator account to publish or edit esports results.</div>';
     const finance = document.getElementById('financeOverview');
     if (finance) finance.hidden = true;
     return;
   }
-  loadRosterForLineup();
-  load();
-  loadFinance();
+  await loadRosterForLineup();
+  await load();
+  if (typeof loadFinance === 'function' && document.getElementById('financeOverall')) {
+    await loadFinance();
+  }
+  // Open edit mode when coming from Esports Hub "Edit" button
+  const params = new URLSearchParams(location.search);
+  const editId = params.get('edit');
+  if (editId) {
+    startEdit(Number(editId));
+    // Clean URL without reload
+    history.replaceState({}, '', '/esports-admin');
+  }
 });

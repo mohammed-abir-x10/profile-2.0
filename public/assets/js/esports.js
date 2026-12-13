@@ -421,6 +421,13 @@
         `
         : '';
 
+      const adminActions = isAdmin ? `
+          <div class="result-admin-actions">
+            <a class="btn ghost small" href="/esports-admin?edit=${encodeURIComponent(r.id)}">✏️ Edit</a>
+            <button type="button" class="btn danger small" data-del-result="${esc(r.id)}">Delete</button>
+          </div>
+        ` : '';
+
       return `
         <article class="card esports-card">
           <div class="result-card-top">
@@ -434,9 +441,26 @@
           ${lineupHtml}
           ${imgHtml}
           ${vidHtml}
+          ${adminActions}
         </article>
       `;
     }).join('');
+
+    resultsEl.querySelectorAll('[data-del-result]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.delResult;
+        if (!id || !confirm('Delete this match result?')) return;
+        btn.disabled = true;
+        try {
+          await api('/api/esports', { json: { action: 'delete', id } });
+          await loadResults();
+          if (typeof loadFinanceDashboard === 'function') loadFinanceDashboard();
+        } catch (err) {
+          alert(err.message || 'Delete failed');
+          btn.disabled = false;
+        }
+      });
+    });
 
     resultsEl.querySelectorAll('[data-quick-player]').forEach((btn) => {
       btn.addEventListener('click', () => {
