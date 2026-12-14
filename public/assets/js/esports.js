@@ -196,6 +196,136 @@
     }
   }
 
+
+  function computePlayerStats(results) {
+    const map = new Map(); // key: lower name -> stats
+    for (const r of results) {
+      const names = String(r.played_by || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (!names.length) continue;
+      const mp = Math.max(1, Number(r.match_played) || 1);
+      const bCount = r.booyah_count !== null && r.booyah_count !== undefined
+        ? Math.max(0, Number(r.booyah_count) || 0)
+        : (r.is_booyah || Number(r.placement) === 1 ? 1 : 0);
+      const rank = r.placement !== null && r.placement !== undefined && Number(r.placement) > 0
+        ? Number(r.placement) : null;
+      const isTop1 = rank === 1 || Boolean(r.is_booyah);
+      const cat = String(r.category || '').toLowerCase();
+
+      for (const name of names) {
+        const key = name.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            name,
+            matches: 0,
+            games: 0,
+            booyahs: 0,
+            top1: 0,
+            rankSum: 0,
+            rankCount: 0,
+            tournaments: 0,
+            scrims: 0,
+          });
+        }
+        const s = map.get(key);
+        s.matches += 1;
+        s.games += mp;
+        s.booyahs += bCount;
+        if (isTop1) s.top1 += 1;
+        if (rank !== null) {
+          s.rankSum += rank;
+          s.rankCount += 1;
+        }
+        if (cat === 'tournament') s.tournaments += 1;
+        else if (cat === 'scrim') s.scrims += 1;
+      }
+    }
+    return Array.from(map.values()).map((s) => {
+      const avgRank = s.rankCount > 0 ? `#${(s.rankSum / s.rankCount).toFixed(1)}` : '—';
+      const winRate = s.games > 0 ? Math.round((s.booyahs / s.games) * 100) : 0;
+      return { ...s, avgRank, winRate };
+    }).sort((a, b) => b.matches - a.matches || a.name.localeCompare(b.name));
+  }
+
+  function findRosterForPlayer(name) {
+    const key = String(name || '').toLowerCase();
+    return rosterMembers.find((m) => {
+      const ign = String(m.in_game_name || '').trim().toLowerCase();
+      const real = String(m.real_name || '').trim().toLowerCase();
+      return ign === key || real === key;
+    }) || null;
+  }
+
+  function renderPlayerCards() {
+    const grid = document.getElementById('playerCardsGrid');
+    const countEl = document.getElementById('playerCardsCount');
+    if (!grid) return;
+
+    // Use same category filter as overall (All / Tournament / Scrim) so cards match dashboard context
+    const pool = activeFilter === 'All'
+      ? allResults
+      : allResults.filter((r) => String(r.category || '').toLowerCase() === activeFilter.toLowerCase());
+
+    const stats = computePlayerStats(pool);
+    if (countEl) countEl.textContent = `${stats.length} ${stats.length === 1 ? 'PLAYER' : 'PLAYERS'}`;
+
+    if (!stats.length) {
+      grid.innerHTML = '<p class="muted">No player lineup data yet. Publish matches with “Played by” to see player cards.</p>';
+      return;
+    }
+
+    const activeKey = selectedPlayerFilter.trim().toLowerCase();
+
+    grid.innerHTML = stats.map((s) => {
+      const member = findRosterForPlayer(s.name);
+      const photo = member && member.photo_url && isSafeMediaUrl(member.photo_url)
+        ? `<img src="${esc(member.photo_url)}" alt="${esc(s.name)}" loading="lazy">`
+        : '<span class="player-card-emoji">🎮</span>';
+      const role = member?.member_role ? esc(member.member_role) : 'Player';
+      const isOn = activeKey && activeKey === s.name.toLowerCase();
+      return `
+        <button type="button" class="player-stat-card${isOn ? ' is-active' : ''}" data-filter-player="${esc(s.name)}" title="Show matches for ${esc(s.name)}">
+          <div class="player-stat-head">
+            <div class="player-stat-avatar">${photo}</div>
+            <div class="player-stat-id">
+              <span class="player-stat-role">${role}</span>
+              <strong>${esc(s.name)}</strong>
+              ${member?.real_name && member.real_name !== s.name ? `<small>${esc(member.real_name)}</small>` : ''}
+            </div>
+          </div>
+          <div class="player-stat-grid">
+            <div><b>${s.matches}</b><span>Matches</span></div>
+            <div><b>${s.games}</b><span>Games</span></div>
+            <div><b class="c-booyah">${s.booyahs}</b><span>Booyahs</span></div>
+            <div><b class="c-rate">${s.winRate}%</b><span>Booyah rate</span></div>
+            <div><b>${s.top1}</b><span>Top 1</span></div>
+            <div><b>${esc(s.avgRank)}</b><span>Avg rank</span></div>
+          </div>
+          <div class="player-stat-meta">
+            <span>${s.tournaments} Tourney</span>
+            <span>${s.scrims} Scrim</span>
+            ${isOn ? '<span class="player-stat-active-pill">Filtering</span>' : '<span class="player-stat-hint">Click to filter</span>'}
+          </div>
+        </button>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-filter-player]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.filterPlayer || '';
+        const sel = document.getElementById('historyPlayerFilter');
+        if (selectedPlayerFilter.toLowerCase() === name.toLowerCase()) {
+          selectedPlayerFilter = '';
+          if (sel) sel.value = '';
+        } else {
+          selectedPlayerFilter = name;
+          if (sel) sel.value = name;
+        }
+        renderResults();
+        renderPlayerCards();
+        document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
   function renderRoster() {
     if (!rosterGridEl) return;
     if (!rosterMembers.length) {
@@ -355,6 +485,7 @@
     }
 
     renderStats(filtered);
+    renderPlayerCards();
 
     if (!filtered.length) {
       resultsEl.innerHTML = `
@@ -480,6 +611,7 @@
       rosterMembers = Array.isArray(data.members) ? data.members : [];
       renderTeamHero();
       populatePlayerFilterOptions();
+      renderPlayerCards();
       renderRoster();
       renderResults();
     } catch (err) {
