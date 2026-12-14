@@ -890,6 +890,26 @@
     renderResults();
   });
 
+  // Player cards: closed by default
+  document.getElementById('togglePlayerCardsBtn')?.addEventListener('click', () => {
+    const drawer = document.getElementById('playerCardsDrawer');
+    const btn = document.getElementById('togglePlayerCardsBtn');
+    if (!drawer || !btn) return;
+    const open = drawer.hasAttribute('hidden');
+    if (open) {
+      drawer.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      btn.classList.add('on');
+      btn.textContent = '▼ Hide Player Cards';
+      renderPlayerCards();
+    } else {
+      drawer.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      btn.classList.remove('on');
+      btn.textContent = '▶ Show Player Cards';
+    }
+  });
+
   bindAdminForms();
 
   (window.me || Promise.resolve(null)).then((user) => {

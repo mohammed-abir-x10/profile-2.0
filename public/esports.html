@@ -309,15 +309,23 @@
   </section>
 
   <section class="player-stats-section" id="playerStatsSection">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">INDIVIDUAL PERFORMANCE</p>
-        <h2>Player Cards</h2>
-        <p class="muted">How many matches each player joined, booyahs when they played, and win rate. Click a card to filter match history.</p>
+    <div class="player-stats-bar">
+      <div class="player-stats-bar-info">
+        <span class="player-stats-pill">PLAYERS</span>
+        <div>
+          <strong>Player Cards</strong>
+          <small class="muted">Match count, booyahs & win rate per player — closed by default.</small>
+        </div>
       </div>
-      <span class="roster-count" id="playerCardsCount">0 PLAYERS</span>
+      <div class="player-stats-bar-actions">
+        <span class="roster-count" id="playerCardsCount">0 PLAYERS</span>
+        <button id="togglePlayerCardsBtn" class="btn ghost small" type="button" aria-expanded="false">▶ Show Player Cards</button>
+      </div>
     </div>
-    <div id="playerCardsGrid" class="player-cards-grid"><p class="muted">Loading player stats…</p></div>
+    <div id="playerCardsDrawer" class="player-cards-drawer" hidden>
+      <p class="muted player-cards-hint">Click a card to filter match history by that player.</p>
+      <div id="playerCardsGrid" class="player-cards-grid"><p class="muted">Loading player stats…</p></div>
+    </div>
   </section>
 
   <section class="results-section">
