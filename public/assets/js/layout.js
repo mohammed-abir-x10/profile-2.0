@@ -104,7 +104,7 @@
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let spot = null, sx = 0, sy = 0, spotTick = false;
     document.addEventListener('pointermove', (e) => {
-      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card');
+      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card, .player-stat-card, .ff-stat-card');
       if (!card) return;
       spot = card; sx = e.clientX; sy = e.clientY;
       if (spotTick) return;
