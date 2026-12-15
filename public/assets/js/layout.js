@@ -16,6 +16,19 @@
     document.head.appendChild(prem);
   }
 
+  // Ashborne favicon (browser tab icon)
+  if (!document.querySelector('link[rel="icon"]')) {
+    const icon = document.createElement('link');
+    icon.rel = 'icon';
+    icon.type = 'image/svg+xml';
+    icon.href = '/favicon.svg';
+    document.head.appendChild(icon);
+    const apple = document.createElement('link');
+    apple.rel = 'apple-touch-icon';
+    apple.href = '/favicon.svg';
+    document.head.appendChild(apple);
+  }
+
   // Toast helper
   window.showToast = function (msg, duration = 3000) {
     let box = document.getElementById('toastContainer');
