@@ -1,19 +1,29 @@
 // Builds the responsive glass topbar on every page, injects smooth theme animations, and provides api() & toast().
 (function () {
-  // Inject theme-pro.css globally
-  if (!document.querySelector('link[href*="theme-pro.css"]')) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/assets/css/theme-pro.css';
-    document.head.appendChild(link);
+  // Stylesheet order: theme-pro -> premium -> polish (the last one wins; theme-pro used to load AFTER premium and overrode it)
+  function cssLink(name) {
+    let l = document.querySelector('link[href*="' + name + '"]');
+    if (!l) { l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/' + name; }
+    return l;
   }
+  const premLink = cssLink('premium.css'), themeLink = cssLink('theme-pro.css');
+  if (!premLink.isConnected) document.head.appendChild(premLink);
+  premLink.before(themeLink);
+  document.head.appendChild(cssLink('polish.css'));
 
-  // Make sure the premium layer is present on every page (static <link> normally covers it)
-  if (!document.querySelector('link[href*="/css/premium.css"]')) {
-    const prem = document.createElement('link');
-    prem.rel = 'stylesheet';
-    prem.href = '/assets/css/premium.css';
-    document.head.appendChild(prem);
+  // Finishing touches: favicon, description, theme colour (only when a page lacks them)
+  if (!document.querySelector('link[rel~="icon"]')) {
+    const ic = document.createElement('link'); ic.rel = 'icon';
+    ic.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237d6dff'/%3E%3Cstop offset='1' stop-color='%232ee3ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2311141f'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='800' font-size='30' text-anchor='middle' fill='url(%23g)'%3EA%3C/text%3E%3C/svg%3E";
+    document.head.appendChild(ic);
+  }
+  if (!document.querySelector('meta[name="description"]')) {
+    const m = document.createElement('meta'); m.name = 'description';
+    m.content = 'Mohammed Abir: esports athlete, programmer and creator. Portfolio, games, esports results and AI tools.';
+    document.head.appendChild(m);
+  }
+  if (!document.querySelector('meta[name="theme-color"]')) {
+    const m = document.createElement('meta'); m.name = 'theme-color'; m.content = '#06070c'; document.head.appendChild(m);
   }
 
   // Toast helper
@@ -77,6 +87,27 @@
   item('dashboard', '/dashboard', 'Dashboard');
   document.body.prepend(nav);
 
+  // skip link + back-to-top button
+  const mainEl = document.querySelector('main');
+  if (mainEl) {
+    mainEl.id = mainEl.id || 'main';
+    const skip = document.createElement('a'); skip.className = 'skip-link'; skip.href = '#' + mainEl.id; skip.textContent = 'Skip to content';
+    document.body.prepend(skip);
+  }
+  const top = document.createElement('button');
+  top.className = 'to-top'; top.type = 'button'; top.setAttribute('aria-label', 'Back to top'); top.innerHTML = '&uarr;';
+  top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.body.appendChild(top);
+
+  // a broken profile photo falls back to initials instead of leaving an empty hole
+  document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('profile-img') && !t.dataset.fb) {
+      t.dataset.fb = '1';
+      t.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23181c2b'/%3E%3Ctext x='100' y='124' font-family='Arial' font-weight='800' font-size='80' text-anchor='middle' fill='%23aaa0ff'%3EMA%3C/text%3E%3C/svg%3E";
+    }
+  }, true);
+
   const toggle = nav.querySelector('.nav-toggle');
   function setMenu(open) {
     links.classList.toggle('open', open);
@@ -93,6 +124,7 @@
   let navTick = false;
   function navState() {
     nav.classList.toggle('is-scrolled', window.scrollY > 12);
+    top.classList.toggle('show', window.scrollY > 600);
     navTick = false;
   }
   window.addEventListener('scroll', () => {
@@ -104,7 +136,7 @@
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let spot = null, sx = 0, sy = 0, spotTick = false;
     document.addEventListener('pointermove', (e) => {
-      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card, .player-stat-card, .ff-stat-card');
+      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card');
       if (!card) return;
       spot = card; sx = e.clientX; sy = e.clientY;
       if (spotTick) return;
@@ -162,3 +194,7 @@
     }
   });
 })();
+
+// fade work images in once they have loaded (CSS keeps them hidden until then)
+document.addEventListener('load', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest && t.closest('.work-card')) t.classList.add('loaded'); }, true);
+document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest && t.closest('.work-card')) t.classList.add('loaded'); }, true);

@@ -1,0 +1,19 @@
+/* Finishing layer: loads last (injected by layout.js) */
+.skip-link{position:fixed;left:16px;top:-60px;z-index:300;padding:10px 16px;border-radius:12px;background:#fff;color:#0b0d15!important;font-weight:700;transition:top .2s}
+.skip-link:focus{top:12px}
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:90;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(14,16,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:1.15rem;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility 0s .25s,background .2s}
+.to-top.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.to-top:hover{background:var(--violet-deep)}
+#toastContainer{bottom:max(76px,env(safe-area-inset-bottom))}
+.work-card img{opacity:0;transition:opacity .5s var(--ease),transform .7s var(--ease-out)}
+.work-card img[complete],.work-card img.loaded{opacity:1}
+.empty .btn{margin-top:14px}
+.hero h2 #typedRole{color:var(--txt-2)}
+.comment{border-bottom:1px solid var(--line)}
+.comment small{color:var(--txt-3)!important}
+.flash.err:not(:empty){color:#ff8fa8!important;padding:10px 14px!important;margin-bottom:14px;background:rgba(255,92,138,.1)!important;border:1px solid rgba(255,92,138,.35)!important}
+.form-card .btn[type=submit]{width:100%}
+.form-card p{margin:14px 0 0;text-align:center;font-size:.92rem}
+@media (min-width:901px) and (max-width:1100px){#topbar .nav-links a{padding:8px 11px!important;font-size:.84rem}#topbar{gap:8px!important}}
+@media (max-width:700px){.to-top{width:42px;height:42px}}
+@media print{#topbar,.to-top,.skip-link{display:none!important}body::before,body::after{display:none}}
