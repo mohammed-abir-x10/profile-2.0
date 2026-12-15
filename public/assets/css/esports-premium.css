@@ -15,22 +15,35 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ----- Esports Page Background — matches site premium theme ----- */
-body.esports-page,
-body.esports-admin-page {
-  background-color: #06070c !important;
-  background-image: none !important;
+/* ----- Esports Page Background (Free Fire official art) ----- */
+body.esports-page {
+  background-color: #0b0d14 !important;
+  background-image:
+    linear-gradient(180deg, rgba(11, 13, 20, 0.72) 0%, rgba(11, 13, 20, 0.88) 100%),
+    url("https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/img/20228/049cf13ba1576679c4b194e80c4232f1.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
 }
 
-/* Let global premium ambient layers show through (same as rest of site) */
+/* Hide global ambient overlays so the FF image shows cleanly */
 body.esports-page::before,
-body.esports-admin-page::before {
-  opacity: 1 !important;
-  background:
-    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(125, 109, 255, 0.22), transparent 58%),
-    radial-gradient(ellipse 60% 40% at 90% 8%, rgba(46, 227, 255, 0.10), transparent 55%),
-    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(255, 92, 138, 0.07), transparent 60%),
-    radial-gradient(ellipse 40% 30% at 70% 60%, rgba(255, 184, 0, 0.05), transparent 50%) !important;
+body.esports-page::after {
+  opacity: 0 !important;
+  background: none !important;
+  content: none !important;
+}
+
+@media (max-width: 768px) {
+  body.esports-page {
+    background-attachment: scroll !important;
+  }
+}
+
+/* Admin publish page keeps solid dark theme (no heavy image) */
+body.esports-admin-page {
+  background-color: #06070c !important;
 }
 
 .esports-page .team-hero {
