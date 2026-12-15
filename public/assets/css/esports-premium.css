@@ -16,6 +16,24 @@
 }
 
 /* ----- Hero ----- */
+/* ----- Esports Page Background ----- */
+body.esports-page {
+  background-color: #0b0d14 !important;
+  background-image:
+    linear-gradient(180deg, rgba(11, 13, 20, 0.72) 0%, rgba(11, 13, 20, 0.88) 100%),
+    url("https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/img/20228/049cf13ba1576679c4b194e80c4232f1.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+@media (max-width: 768px) {
+  body.esports-page {
+    background-attachment: scroll !important;
+  }
+}
+
 .esports-page .team-hero {
   display: flex;
   flex-wrap: wrap;
