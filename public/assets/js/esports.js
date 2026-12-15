@@ -583,11 +583,13 @@
         if (!id || !confirm('Delete this match result?')) return;
         btn.disabled = true;
         try {
-          await api('/api/esports', { json: { action: 'delete', id } });
+          await window.api('/api/esports', { json: { action: 'delete', id } });
+          if (window.showToast) window.showToast('Match deleted');
           await loadResults();
           if (typeof loadFinanceDashboard === 'function') loadFinanceDashboard();
         } catch (err) {
-          alert(err.message || 'Delete failed');
+          if (window.showToast) window.showToast(err.message || 'Delete failed');
+          else alert(err.message || 'Delete failed');
           btn.disabled = false;
         }
       });

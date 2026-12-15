@@ -104,7 +104,7 @@
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let spot = null, sx = 0, sy = 0, spotTick = false;
     document.addEventListener('pointermove', (e) => {
-      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card');
+      const card = e.target.closest && e.target.closest('.feature-card, .work-card, .mode-card, .roster-card, .esports-card, .player-stat-card, .ff-stat-card');
       if (!card) return;
       spot = card; sx = e.clientX; sy = e.clientY;
       if (spotTick) return;
@@ -145,18 +145,9 @@
   window.me.then((user) => {
     if (user) {
       const pLink = item('profile', '/profile', user.display_name || user.username);
-      // Build the account link with DOM nodes instead of interpolating user data into HTML.
-      // This keeps display names and avatar URLs from becoming an HTML injection vector.
       if (user.avatar_url) {
-        const avatar = document.createElement('img');
-        avatar.src = user.avatar_url;
-        avatar.alt = '';
-        avatar.loading = 'lazy';
-        avatar.referrerPolicy = 'no-referrer';
-        avatar.style.cssText = 'width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;';
-        pLink.prepend(avatar);
+        pLink.innerHTML = `<img src="${user.avatar_url}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;">${user.display_name || user.username}`;
       }
-      pLink.append(document.createTextNode(user.display_name || user.username));
       if (user.role === 'admin') {
         item('admin', '/admin', 'Admin');
       }
