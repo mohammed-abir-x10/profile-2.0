@@ -1,1 +1,57 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Profile</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="/assets/css/premium.css"><meta name="theme-color" content="#06070c"></head><body data-page="profile"><main><h1>My Profile</h1><form id="profileForm" class="card ui-form form-card"><div class="profile-row"><img id="avatarPreview" class="avatar" alt="Profile picture"><div><label for="avatar">Profile picture</label><input id="avatar" type="file" accept="image/*"></div></div><div class="field" style="margin-top:20px"><label>Display name</label><input name="display_name" required minlength="2" maxlength="60"></div><p id="profileMsg" class="muted"></p><button class="btn">Save profile</button></form></main><script src="/assets/js/layout.js"></script><script src="/assets/js/profile.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06070c">
+  <meta name="description" content="Manage your account profile and personal details.">
+  <title>My Profile | ABIR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/premium.css">
+</head>
+<body data-page="profile">
+  <main class="profile-page">
+    <header class="profile-heading">
+      <p class="eyebrow">ACCOUNT SETTINGS</p>
+      <h1>My profile</h1>
+      <p class="muted">Keep your account details up to date.</p>
+    </header>
+
+    <form id="profileForm" class="profile-editor ui-form" novalidate>
+      <section class="profile-editor-top">
+        <div class="profile-avatar-wrap">
+          <img id="avatarPreview" class="profile-avatar-preview" alt="Your profile picture" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23212638%22/%3E%3Ctext x=%2250%22 y=%2263%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23aaa0ff%22%3E?%3C/text%3E%3C/svg%3E">
+          <span class="avatar-status" aria-hidden="true"></span>
+        </div>
+        <div class="profile-upload-copy">
+          <h2>Profile photo</h2>
+          <p class="muted">Choose a clear image so people can recognize you.</p>
+          <label class="btn ghost profile-upload-btn" for="avatar">Choose image</label>
+          <input id="avatar" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <p class="profile-hint">JPG, PNG, WEBP or GIF · Max 4 MB</p>
+        </div>
+      </section>
+
+      <div class="profile-divider"></div>
+
+      <section class="profile-fields">
+        <div class="field">
+          <label for="displayName">Display name</label>
+          <input id="displayName" name="display_name" type="text" autocomplete="name" placeholder="Enter your display name" required minlength="2" maxlength="60">
+          <small>This name appears on your public profile.</small>
+        </div>
+      </section>
+
+      <div class="profile-form-footer">
+        <p id="profileMsg" class="profile-message" role="status" aria-live="polite"></p>
+        <button class="btn profile-save-btn" type="submit">Save changes <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </main>
+  <script src="/assets/js/layout.js"></script>
+  <script src="/assets/js/profile.js"></script>
+</body>
+</html>

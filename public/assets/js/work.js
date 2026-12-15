@@ -64,8 +64,7 @@ async function init() {
     }
     data.comments.forEach((c) => list.appendChild(commentEl(c)));
   } catch (err) {
-    article.innerHTML = '<p class="muted"></p><p><a class="btn small" href="/#works">Back to work</a></p>';
-    article.firstChild.textContent = err.message;
+    article.textContent = err.message;
     return;
   }
   const user = await window.me;
@@ -82,7 +81,6 @@ form.addEventListener("submit", async (e) => {
     document.getElementById("noComments")?.remove();
     list.prepend(commentEl(data.comment));
     form.body.value = "";
-    window.showToast && showToast("Comment posted");
   } catch (err) {
     msg.textContent = err.message;
   } finally {

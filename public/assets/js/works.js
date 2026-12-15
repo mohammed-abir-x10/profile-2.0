@@ -55,9 +55,7 @@ async function load(type) {
     }
     render(data.works);
   } catch (err) {
-    grid.innerHTML = '<div class="empty"><p></p><button class="btn small" type="button">Try again</button></div>';
-    grid.querySelector("p").textContent = err.message || "Could not load work.";
-    grid.querySelector("button").onclick = () => load(type);
+    grid.textContent = err.message;
   } finally {
     grid.style.opacity = "1";
     grid.setAttribute("aria-busy", "false");

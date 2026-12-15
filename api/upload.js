@@ -1,6 +1,9 @@
 import { put } from '@vercel/blob';
 import { getUser, send, sameOrigin, fail } from '../lib/auth.js';
 
+// The endpoint receives raw image/video bytes, not JSON.
+export const config = { api: { bodyParser: false } };
+
 const MAX = 4 * 1024 * 1024; // 4 MB
 
 // Detect actual file type from file bytes
@@ -101,7 +104,9 @@ export default async function handler(req, res) {
 
     // New PUBLIC Blob Store token
     const blobToken =
-  process.env.ASHBORNE_READ_WRITE_TOKEN;
+  process.env.ASHBORNE_BLOB_READ_WRITE_TOKEN ||
+      process.env.ASHBORNE_READ_WRITE_TOKEN ||
+      process.env.BLOB_READ_WRITE_TOKEN;
 
     if (!blobToken) {
       return send(res, 500, {
