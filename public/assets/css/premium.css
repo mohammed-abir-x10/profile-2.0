@@ -1083,8 +1083,29 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 
 @media (max-width: 560px) {
   .player-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .history-toolbar { flex-direction: column; align-items: stretch; }
-  .history-filters { width: 100%; }
-  .history-date { max-width: none; flex: 1 1 auto; }
+  .history-toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+  .history-filters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .history-input[type="search"] { grid-column: 1 / -1; width: 100%; }
+  .history-date, .history-select { max-width: none; width: 100%; flex: none; }
   .player-stats-bar { padding: 14px; }
+}
+
+
+/* Esports mobile: do not force solid ink over FF art */
+body.esports-page {
+  background: transparent !important;
+  background-image: none !important;
+}
+body.esports-page::before {
+  /* defined in esports-premium.css with FF image — keep visible */
+  z-index: -2 !important;
+}
+body.esports-page::after {
+  content: none !important;
+  opacity: 0 !important;
 }
