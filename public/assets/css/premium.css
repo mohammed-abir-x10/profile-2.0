@@ -1109,3 +1109,18 @@ body.esports-page::after {
   content: none !important;
   opacity: 0 !important;
 }
+
+
+/* Esports filter tabs: never stretch into empty full-width pill */
+.esports-page .history-toolbar .tabs,
+.esports-page .history-toolbar .esports-tabs {
+  width: fit-content !important;
+  max-width: 100% !important;
+  display: inline-flex !important;
+}
+@media (max-width: 560px) {
+  .esports-page .tabs { width: fit-content !important; }
+  .esports-page .history-toolbar {
+    align-items: flex-start !important;
+  }
+}

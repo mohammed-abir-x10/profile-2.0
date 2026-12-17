@@ -77,15 +77,38 @@ body.esports-page::after {
   .esports-page .history-toolbar {
     display: flex !important;
     flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
     margin-bottom: 16px !important;
   }
+
+  /* Kill the stretched empty pill around filter tabs */
+  .esports-page .history-toolbar .tabs,
+  .esports-page .history-toolbar .esports-tabs,
+  .esports-page .esports-tabs {
+    width: fit-content !important;
+    max-width: 100% !important;
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border-radius: 999px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .esports-page .history-toolbar .tabs .btn,
+  .esports-page .esports-tabs .btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
   .esports-page .history-filters {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     gap: 8px !important;
     width: 100% !important;
+    margin: 0 !important;
   }
   .esports-page .history-input[type="search"],
   .esports-page #historySearch {
@@ -102,15 +125,13 @@ body.esports-page::after {
     min-width: 0 !important;
     flex: none !important;
   }
+  .esports-page #historyResetBtn {
+    grid-column: 1 / -1;
+  }
   .esports-page .section-heading {
     flex-direction: column !important;
     align-items: flex-start !important;
     gap: 10px !important;
-  }
-  .esports-page .esports-tabs {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
   .esports-page .esports-results {
     grid-template-columns: 1fr !important;
@@ -408,12 +429,21 @@ body.esports-admin-page {
   border: 1px solid #2a2f45;
 }
 
-/* Tabs */
-.esports-page .esports-tabs {
-  display: flex;
-  gap: 8px;
+/* Tabs — hug content, never stretch into empty capsule */
+.esports-page .esports-tabs,
+.esports-page .history-toolbar .tabs {
+  display: inline-flex !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  padding: 4px;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+.esports-page .history-toolbar {
+  align-items: flex-start;
 }
 
 .esports-page .esports-tabs .btn {
@@ -1224,7 +1254,7 @@ body.esports-admin-page {
 }
 
 .esports-page .history-input {
-  min-width: 195px;
+  min-width: 0;
 }
 
 .esports-page .history-date {
