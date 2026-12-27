@@ -1339,9 +1339,9 @@ body.esports-admin-page {
   text-decoration: none;
 }
 
-/* ===== Player performance cards — theme-matched premium ===== */
+/* ===== Player performance cards — finished premium ===== */
 .player-stats-section {
-  margin: 32px 0 28px;
+  margin: 28px 0 32px;
 }
 .player-stats-bar {
   display: flex;
@@ -1351,11 +1351,12 @@ body.esports-admin-page {
   gap: 14px;
   padding: 16px 18px;
   border-radius: 18px;
-  border: 1px solid rgba(125, 109, 255, 0.22);
+  border: 1px solid rgba(125, 109, 255, 0.25);
   background:
-    radial-gradient(28rem 12rem at 0% 0%, rgba(125, 109, 255, 0.18), transparent 55%),
-    linear-gradient(145deg, rgba(24, 28, 44, 0.94), rgba(12, 14, 22, 0.98));
-  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.65);
+    radial-gradient(32rem 14rem at 0% 0%, rgba(125, 109, 255, 0.2), transparent 55%),
+    linear-gradient(145deg, rgba(22, 26, 42, 0.92), rgba(12, 14, 22, 0.96));
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(12px);
 }
 .player-stats-bar-info {
   display: flex;
@@ -1370,9 +1371,9 @@ body.esports-admin-page {
   letter-spacing: 0.12em;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(125, 109, 255, 0.16);
+  background: rgba(125, 109, 255, 0.18);
   color: #c7c4ff;
-  border: 1px solid rgba(125, 109, 255, 0.35);
+  border: 1px solid rgba(125, 109, 255, 0.4);
 }
 .player-stats-bar-info strong {
   display: block;
@@ -1391,8 +1392,8 @@ body.esports-admin-page {
   flex-wrap: wrap;
 }
 #togglePlayerCardsBtn.on {
-  background: rgba(125, 109, 255, 0.2) !important;
-  border-color: rgba(125, 109, 255, 0.45) !important;
+  background: rgba(125, 109, 255, 0.22) !important;
+  border-color: rgba(125, 109, 255, 0.5) !important;
   color: #c7c4ff !important;
 }
 .player-cards-drawer {
@@ -1406,101 +1407,173 @@ body.esports-admin-page {
 }
 .player-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 16px;
 }
+
+/* --- Card shell --- */
 .player-stat-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
   text-align: left;
-  padding: 18px;
+  padding: 0;
   border-radius: 20px;
-  border: 1px solid rgba(125, 109, 255, 0.16);
+  border: 1px solid rgba(125, 109, 255, 0.18);
   background:
-    radial-gradient(18rem 11rem at 100% 0%, rgba(125, 109, 255, 0.16), transparent 60%),
-    radial-gradient(12rem 8rem at 0% 100%, rgba(46, 227, 255, 0.06), transparent 55%),
-    linear-gradient(160deg, rgba(30, 34, 54, 0.96), rgba(14, 16, 26, 0.98));
+    radial-gradient(20rem 12rem at 100% 0%, rgba(125, 109, 255, 0.18), transparent 58%),
+    radial-gradient(14rem 10rem at 0% 100%, rgba(46, 227, 255, 0.07), transparent 55%),
+    linear-gradient(165deg, rgba(28, 32, 52, 0.95), rgba(12, 14, 24, 0.98));
   color: inherit;
   font: inherit;
   cursor: pointer;
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, box-shadow 0.28s;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, box-shadow 0.3s;
   min-width: 0;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 16px 36px -18px rgba(0,0,0,0.7);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 18px 40px -20px rgba(0,0,0,0.75);
+  animation: fadeSlideUp 0.45s ease both;
 }
-.player-stat-card::after {
+.player-stat-card::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(125, 109, 255, 0.7), rgba(46, 227, 255, 0.5), transparent);
-  opacity: 0.55;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #7d6dff, #2ee3ff, #ffb800);
+  opacity: 0.85;
 }
 .player-stat-card:hover {
-  transform: translateY(-6px) scale(1.01);
-  border-color: rgba(125, 109, 255, 0.45);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.07) inset, 0 28px 50px -22px rgba(0,0,0,0.85), 0 0 0 1px rgba(125, 109, 255, 0.2);
+  transform: translateY(-6px);
+  border-color: rgba(125, 109, 255, 0.5);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.07) inset, 0 28px 56px -22px rgba(0,0,0,0.9), 0 0 0 1px rgba(125, 109, 255, 0.25);
 }
 .player-stat-card.is-active {
-  border-color: rgba(125, 109, 255, 0.6);
-  box-shadow: 0 0 0 1px rgba(125, 109, 255, 0.3), 0 24px 48px -20px rgba(90, 73, 232, 0.45);
+  border-color: rgba(125, 109, 255, 0.65);
+  box-shadow: 0 0 0 1px rgba(125, 109, 255, 0.35), 0 24px 50px -18px rgba(90, 73, 232, 0.55);
 }
-.player-stat-head {
+
+/* Banner / identity */
+.player-stat-banner {
   display: flex;
-  gap: 14px;
   align-items: center;
+  gap: 12px;
+  padding: 16px 16px 0;
   min-width: 0;
+  position: relative;
+}
+.player-rank-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(166, 174, 214, 0.18);
+  color: #a7adc7;
+}
+.player-rank-badge.rank-1 {
+  background: rgba(255, 184, 0, 0.18);
+  border-color: rgba(255, 184, 0, 0.4);
+  color: #ffd666;
+}
+.player-rank-badge.rank-2 {
+  background: rgba(166, 174, 214, 0.14);
+  border-color: rgba(166, 174, 214, 0.35);
+  color: #d0d5ea;
+}
+.player-rank-badge.rank-3 {
+  background: rgba(205, 127, 50, 0.16);
+  border-color: rgba(205, 127, 50, 0.35);
+  color: #e8a86a;
 }
 .player-stat-avatar {
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 16px;
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
+  border-radius: 18px;
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #2a2f48, #1a1d2e);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  box-shadow: 0 0 0 1px rgba(125, 109, 255, 0.35), 0 8px 20px rgba(0,0,0,0.35);
+  background: linear-gradient(145deg, #2a2f48, #161925);
+  box-shadow: 0 0 0 2px rgba(125, 109, 255, 0.35), 0 10px 22px rgba(0,0,0,0.4);
 }
 .player-stat-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.player-stat-emoji,
-.player-card-emoji { font-size: 1.5rem; }
+.player-card-emoji { font-size: 1.55rem; }
 .player-stat-id {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 2px;
+  padding-right: 42px;
 }
 .player-stat-id strong {
-  font-size: 1.12rem;
+  font-size: 1.14rem;
   font-weight: 800;
   overflow-wrap: anywhere;
   color: #fff;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .player-stat-id small {
   color: #a7adc7;
   font-size: 0.8rem;
 }
 .player-stat-role {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #aaa0ff;
   font-weight: 800;
 }
+
+/* Booyah rate progress */
+.player-rate-block {
+  padding: 0 16px;
+}
+.player-rate-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  color: #a7adc7;
+  font-weight: 600;
+}
+.player-rate-top .c-rate {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #2ee3ff;
+}
+.player-rate-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  border: 1px solid rgba(166, 174, 214, 0.1);
+}
+.player-rate-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7d6dff, #2ee3ff);
+  box-shadow: 0 0 12px rgba(46, 227, 255, 0.45);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Stat cells */
 .player-stat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  padding: 0 16px;
 }
+.player-stat-grid .ps-cell,
 .player-stat-grid > div {
   background: rgba(8, 10, 18, 0.55);
   border: 1px solid rgba(166, 174, 214, 0.12);
@@ -1508,24 +1581,30 @@ body.esports-admin-page {
   padding: 10px 6px;
   text-align: center;
   min-width: 0;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
-.player-stat-card:hover .player-stat-grid > div {
-  border-color: rgba(125, 109, 255, 0.2);
-  background: rgba(125, 109, 255, 0.06);
+.player-stat-card:hover .ps-cell {
+  border-color: rgba(125, 109, 255, 0.22);
+  background: rgba(125, 109, 255, 0.07);
 }
 .player-stat-grid b {
   display: block;
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   font-weight: 800;
   color: #fff;
   overflow-wrap: anywhere;
   letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.player-stat-grid b small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #a7adc7;
 }
 .player-stat-grid span {
   display: block;
   margin-top: 3px;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   color: #727995;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1533,13 +1612,16 @@ body.esports-admin-page {
 }
 .player-stat-grid .c-booyah { color: #34d399; }
 .player-stat-grid .c-rate { color: #2ee3ff; }
+
 .player-stat-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  justify-content: space-between;
   font-size: 0.78rem;
   color: #a7adc7;
+  padding: 0 16px 16px;
 }
 .player-stat-meta span {
   padding: 5px 10px;
@@ -1548,16 +1630,163 @@ body.esports-admin-page {
   border: 1px solid rgba(166, 174, 214, 0.12);
 }
 .player-stat-active-pill {
-  background: rgba(125, 109, 255, 0.2) !important;
-  border-color: rgba(125, 109, 255, 0.4) !important;
+  background: rgba(125, 109, 255, 0.22) !important;
+  border-color: rgba(125, 109, 255, 0.45) !important;
   color: #c7c4ff !important;
   font-weight: 700;
 }
 .player-stat-hint {
-  margin-left: auto;
-  opacity: 0.75;
+  opacity: 0.85;
+  border-style: dashed !important;
 }
+
 @media (max-width: 480px) {
   .player-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .player-stats-bar { padding: 14px; }
+  .player-stat-banner { padding: 14px 14px 0; }
+  .player-rate-block, .player-stat-grid { padding-left: 14px; padding-right: 14px; }
+  .player-stat-meta { padding: 0 14px 14px; }
+}
+
+/* ===== Polish: stats / roster / results finishing ===== */
+.esports-page .ff-stat-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(12rem 8rem at 50% 0%, rgba(125, 109, 255, 0.12), transparent 60%),
+    linear-gradient(160deg, rgba(28, 32, 52, 0.92), rgba(14, 16, 26, 0.96)) !important;
+  border: 1px solid rgba(125, 109, 255, 0.14) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 28px -14px rgba(0,0,0,0.6);
+}
+.esports-page .ff-stat-card::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(125, 109, 255, 0.55), transparent);
+  opacity: 0.7;
+}
+.esports-page .ff-stat-card:hover {
+  border-color: rgba(125, 109, 255, 0.35) !important;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+}
+
+.esports-page .roster-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(125, 109, 255, 0.14) !important;
+  background:
+    radial-gradient(16rem 10rem at 0% 0%, rgba(255, 184, 0, 0.08), transparent 55%),
+    linear-gradient(155deg, rgba(28, 32, 52, 0.94), rgba(14, 16, 26, 0.98)) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 14px 32px -16px rgba(0,0,0,0.65);
+}
+.esports-page .roster-card:hover {
+  border-color: rgba(255, 184, 0, 0.35) !important;
+}
+.esports-page .roster-photo {
+  box-shadow: 0 0 0 1px rgba(255, 184, 0, 0.25), 0 8px 18px rgba(0,0,0,0.35);
+}
+
+.esports-page .esports-card {
+  position: relative;
+  border: 1px solid rgba(125, 109, 255, 0.14) !important;
+  background:
+    radial-gradient(18rem 12rem at 100% 0%, rgba(125, 109, 255, 0.1), transparent 55%),
+    linear-gradient(160deg, rgba(26, 30, 48, 0.94), rgba(12, 14, 22, 0.98)) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 16px 36px -18px rgba(0,0,0,0.7);
+}
+.esports-page .esports-card:hover {
+  border-color: rgba(125, 109, 255, 0.35) !important;
+}
+.esports-page .result-card-top {
+  align-items: center;
+}
+.esports-page .result-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+.esports-page .section-heading h2 {
+  letter-spacing: -0.02em;
+}
+.esports-page .section-heading .eyebrow {
+  background: linear-gradient(90deg, #ffd666, #c7c4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.esports-page .roster-count {
+  backdrop-filter: blur(8px);
+}
+.esports-page .history-input,
+.esports-page .history-select {
+  border-radius: 12px !important;
+  border-color: rgba(125, 109, 255, 0.18) !important;
+  background: rgba(10, 12, 20, 0.72) !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.esports-page .history-input:focus,
+.esports-page .history-select:focus {
+  border-color: rgba(125, 109, 255, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(125, 109, 255, 0.18);
+  outline: none;
+}
+.esports-page .match-lineup-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.esports-page .lineup-tag,
+.esports-page .lineup-tag-btn {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid rgba(125, 109, 255, 0.25);
+  background: rgba(125, 109, 255, 0.1);
+  color: #c7c4ff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.esports-page .lineup-tag-btn:hover {
+  background: rgba(125, 109, 255, 0.22);
+  border-color: rgba(125, 109, 255, 0.45);
+  transform: translateY(-1px);
+}
+.esports-page .result-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.esports-page .scrim-finance-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+.esports-page .scrim-net-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.esports-page .scrim-net-pill.is-profit {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+.esports-page .scrim-net-pill.is-loss {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.3);
 }

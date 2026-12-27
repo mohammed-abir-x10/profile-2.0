@@ -275,16 +275,21 @@
 
     const activeKey = selectedPlayerFilter.trim().toLowerCase();
 
-    grid.innerHTML = stats.map((s) => {
+    grid.innerHTML = stats.map((s, idx) => {
       const member = findRosterForPlayer(s.name);
       const photo = member && member.photo_url && isSafeMediaUrl(member.photo_url)
         ? `<img src="${esc(member.photo_url)}" alt="${esc(s.name)}" loading="lazy">`
         : '<span class="player-card-emoji">🎮</span>';
       const role = member?.member_role ? esc(member.member_role) : 'Player';
       const isOn = activeKey && activeKey === s.name.toLowerCase();
+      const rate = Math.max(0, Math.min(100, Number(s.winRate) || 0));
+      const rankBadge = idx < 3
+        ? `<span class="player-rank-badge rank-${idx + 1}">#${idx + 1}</span>`
+        : `<span class="player-rank-badge">#${idx + 1}</span>`;
       return `
-        <button type="button" class="player-stat-card${isOn ? ' is-active' : ''}" data-filter-player="${esc(s.name)}" title="Show matches for ${esc(s.name)}">
-          <div class="player-stat-head">
+        <button type="button" class="player-stat-card${isOn ? ' is-active' : ''}" data-filter-player="${esc(s.name)}" title="Show matches for ${esc(s.name)}" style="animation-delay:${Math.min(idx * 0.05, 0.4)}s">
+          <div class="player-stat-banner">
+            ${rankBadge}
             <div class="player-stat-avatar">${photo}</div>
             <div class="player-stat-id">
               <span class="player-stat-role">${role}</span>
@@ -292,18 +297,25 @@
               ${member?.real_name && member.real_name !== s.name ? `<small>${esc(member.real_name)}</small>` : ''}
             </div>
           </div>
+          <div class="player-rate-block">
+            <div class="player-rate-top">
+              <span>Booyah rate</span>
+              <b class="c-rate">${rate}%</b>
+            </div>
+            <div class="player-rate-track" aria-hidden="true">
+              <span class="player-rate-fill" style="width:${rate}%"></span>
+            </div>
+          </div>
           <div class="player-stat-grid">
-            <div><b>${s.matches}</b><span>Matches</span></div>
-            <div><b>${s.games}</b><span>Games</span></div>
-            <div><b class="c-booyah">${s.booyahs}</b><span>Booyahs</span></div>
-            <div><b class="c-rate">${s.winRate}%</b><span>Booyah rate</span></div>
-            <div><b>${s.top1}</b><span>Top 1</span></div>
-            <div><b>${esc(s.avgRank)}</b><span>Avg rank</span></div>
+            <div class="ps-cell"><b>${s.matches}</b><span>Matches</span></div>
+            <div class="ps-cell"><b>${s.games}</b><span>Games</span></div>
+            <div class="ps-cell"><b class="c-booyah">${s.booyahs}</b><span>Booyahs</span></div>
+            <div class="ps-cell"><b>${s.top1}</b><span>Top 1</span></div>
+            <div class="ps-cell"><b>${esc(s.avgRank)}</b><span>Avg rank</span></div>
+            <div class="ps-cell ps-split"><b>${s.tournaments}<small>/${s.scrims}</small></b><span>Tny / Scrim</span></div>
           </div>
           <div class="player-stat-meta">
-            <span>${s.tournaments} Tourney</span>
-            <span>${s.scrims} Scrim</span>
-            ${isOn ? '<span class="player-stat-active-pill">Filtering</span>' : '<span class="player-stat-hint">Click to filter</span>'}
+            ${isOn ? '<span class="player-stat-active-pill">● Filtering</span>' : '<span class="player-stat-hint">Tap to filter matches →</span>'}
           </div>
         </button>`;
     }).join('');
