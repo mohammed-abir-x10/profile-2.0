@@ -1790,3 +1790,403 @@ body.esports-admin-page {
   color: #fb7185;
   border: 1px solid rgba(244, 63, 94, 0.3);
 }
+
+/* =========================================================
+   FUTURISTIC CYBER HUD LAYER — v2.0 Dynamic Premium
+   ========================================================= */
+
+.esports-page {
+  --neon: #ffb800;
+  --neon-2: #00f0ff;
+  --neon-3: #a855f7;
+  --neon-glow: 0 0 24px rgba(255, 184, 0, 0.45);
+  --cyan-glow: 0 0 22px rgba(0, 240, 255, 0.35);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ambient grid + scan + orbs */
+.fx-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 184, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 20%, transparent 75%);
+  animation: gridDrift 28s linear infinite;
+}
+@keyframes gridDrift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 48px 48px, -48px 48px; }
+}
+
+.fx-scan {
+  position: fixed;
+  left: 0; right: 0;
+  height: 120px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.06), transparent);
+  animation: scanMove 7s ease-in-out infinite;
+}
+@keyframes scanMove {
+  0% { top: -10%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 110%; opacity: 0; }
+}
+
+.fx-orbs { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.fx-orbs .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.35;
+  animation: orbFloat 14s ease-in-out infinite;
+}
+.fx-orbs .o1 {
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(255, 184, 0, 0.55), transparent 70%);
+  top: 8%; left: -5%;
+}
+.fx-orbs .o2 {
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.4), transparent 70%);
+  top: 45%; right: -4%;
+  animation-delay: -4s;
+}
+.fx-orbs .o3 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.4), transparent 70%);
+  bottom: 12%; left: 35%;
+  animation-delay: -8s;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(18px, -24px) scale(1.08); }
+}
+
+/* Cyber hero */
+.cyber-hero {
+  position: relative;
+  border: 1px solid rgba(255, 184, 0, 0.28) !important;
+  background:
+    linear-gradient(135deg, rgba(18, 22, 38, 0.88), rgba(12, 14, 26, 0.92)) !important;
+  box-shadow:
+    0 0 0 1px rgba(0, 240, 255, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  overflow: hidden;
+}
+.cyber-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(255, 184, 0, 0.07) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: heroShine 6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes heroShine {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.hero-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(180, 200, 230, 0.75);
+}
+.live-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  animation: livePulse 1.8s ease-out infinite;
+}
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.status-divider { opacity: 0.4; }
+.glow-text {
+  color: var(--neon) !important;
+  text-shadow: 0 0 18px rgba(255, 184, 0, 0.45);
+}
+.hero-tagline { max-width: 42ch; }
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.hero-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e8edf7;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 184, 0, 0.28);
+  backdrop-filter: blur(8px);
+}
+.hero-chips .chip i { font-style: normal; }
+
+.cyber-logo {
+  position: relative;
+  box-shadow: var(--neon-glow), inset 0 0 20px rgba(255, 184, 0, 0.12) !important;
+  border: 2px solid rgba(255, 184, 0, 0.5) !important;
+}
+.cyber-logo::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1px dashed rgba(0, 240, 255, 0.35);
+  animation: logoSpin 18s linear infinite;
+  pointer-events: none;
+}
+@keyframes logoSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Insight strip */
+.insight-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+.insight-card {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(22, 26, 44, 0.92), rgba(14, 16, 28, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+}
+.insight-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 184, 0, 0.4);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 24px rgba(255, 184, 0, 0.12);
+}
+.insight-card.highlight {
+  border-color: rgba(255, 184, 0, 0.45);
+  background:
+    linear-gradient(160deg, rgba(40, 32, 12, 0.55), rgba(18, 20, 34, 0.95));
+}
+.insight-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon), transparent);
+  opacity: 0.7;
+}
+.insight-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(160, 175, 200, 0.7);
+  margin-bottom: 6px;
+}
+.insight-card strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.15;
+}
+.insight-card.highlight strong { color: var(--neon); text-shadow: 0 0 16px rgba(255, 184, 0, 0.4); }
+.insight-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: rgba(150, 165, 190, 0.75);
+}
+
+.form-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+}
+.form-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  font-size: 0.55rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  color: #0a0c12;
+}
+.form-dot.w { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+.form-dot.l { background: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.4); }
+.form-dot.t { background: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.4); }
+.form-empty { color: rgba(150, 165, 190, 0.5); font-size: 0.9rem; }
+
+/* Stat cards glow upgrade */
+.esports-page .ff-stat-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
+}
+.esports-page .ff-stat-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -40% auto;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(255, 184, 0, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.esports-page .ff-stat-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(255, 184, 0, 0.55) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4), var(--neon-glow);
+}
+.esports-page .ff-stat-card b {
+  transition: text-shadow 0.3s;
+}
+.esports-page .ff-stat-card:hover b {
+  text-shadow: 0 0 18px currentColor;
+}
+
+/* Cyber panel polish */
+.cyber-panel .section-heading h2 {
+  background: linear-gradient(90deg, #fff 0%, #ffd666 60%, #00f0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Milestones */
+.milestones-section { margin: 28px 0; }
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.milestone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(16, 18, 30, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.3s var(--ease);
+}
+.milestone .ms-icon { font-size: 1.4rem; margin-bottom: 4px; filter: grayscale(0.8) opacity(0.5); }
+.milestone strong { font-size: 0.88rem; color: rgba(200, 210, 230, 0.55); }
+.milestone small { font-size: 0.7rem; color: rgba(140, 155, 180, 0.5); }
+.milestone.locked { opacity: 0.55; }
+.milestone.unlocked {
+  opacity: 1;
+  border-color: rgba(255, 184, 0, 0.4);
+  background:
+    linear-gradient(150deg, rgba(40, 32, 10, 0.5), rgba(18, 20, 34, 0.9));
+  box-shadow: 0 0 24px rgba(255, 184, 0, 0.12);
+}
+.milestone.unlocked .ms-icon { filter: none; }
+.milestone.unlocked strong { color: #fff; }
+.milestone.unlocked small { color: rgba(255, 184, 0, 0.85); }
+.milestone.unlocked:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), var(--neon-glow);
+}
+
+/* Roster card hologram */
+.esports-page .roster-card {
+  position: relative;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
+}
+.esports-page .roster-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), transparent 40%, rgba(255, 184, 0, 0.06));
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.esports-page .roster-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0, 240, 255, 0.4) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), var(--cyan-glow);
+}
+.esports-page .roster-card:hover::before { opacity: 1; }
+
+/* Match cards */
+.esports-page .esports-card {
+  position: relative;
+}
+.esports-page .esports-card:hover {
+  border-color: rgba(255, 184, 0, 0.45) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 184, 0, 0.1);
+}
+
+/* Entrance animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cyber-hero,
+.insight-strip,
+.cyber-panel {
+  animation: fadeUp 0.55s var(--ease) both;
+}
+.insight-strip { animation-delay: 0.08s; }
+.results-section.cyber-panel { animation-delay: 0.14s; }
+.milestones-section { animation-delay: 0.2s; }
+.roster-section { animation-delay: 0.26s; }
+
+/* Count-up polish */
+.stat-animating {
+  animation: statPop 0.45s var(--ease);
+}
+@keyframes statPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Mobile tweaks */
+@media (max-width: 640px) {
+  .insight-strip { grid-template-columns: repeat(2, 1fr); }
+  .insight-card.highlight { grid-column: 1 / -1; }
+  .hero-chips { gap: 6px; }
+  .hero-chips .chip { font-size: 0.65rem; padding: 5px 10px; }
+  .fx-orbs .orb { opacity: 0.22; }
+  .fx-scan { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-grid, .fx-scan, .fx-orbs .orb, .live-dot, .cyber-logo::after, .cyber-hero::before {
+    animation: none !important;
+  }
+  .cyber-hero, .insight-strip, .cyber-panel {
+    animation: none !important;
+  }
+}

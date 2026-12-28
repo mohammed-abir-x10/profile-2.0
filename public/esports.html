@@ -182,20 +182,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="/assets/css/premium.css"><meta name="theme-color" content="#06070c"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/favicon.svg"></head>
 <body data-page="esports" class="esports-page">
 <main class="esports-page">
-  <section class="team-hero">
+  <!-- Ambient cyber layers -->
+  <div class="fx-grid" aria-hidden="true"></div>
+  <div class="fx-scan" aria-hidden="true"></div>
+  <div class="fx-orbs" aria-hidden="true">
+    <span class="orb o1"></span>
+    <span class="orb o2"></span>
+    <span class="orb o3"></span>
+  </div>
+
+  <section class="team-hero cyber-hero">
+    <div class="hero-status-bar">
+      <span class="live-dot"></span>
+      <span class="status-text">SYSTEM ONLINE</span>
+      <span class="status-divider">·</span>
+      <span class="status-text" id="heroSeasonLabel">FREE FIRE · COMPETITIVE</span>
+    </div>
     <div class="team-brand">
-      <div id="teamLogo" class="team-logo"><span>🏆</span></div>
+      <div id="teamLogo" class="team-logo cyber-logo"><span>🏆</span></div>
       <div>
-        <p class="eyebrow">FREE FIRE COMPETITIVE TEAM</p>
+        <p class="eyebrow glow-text">ESPORTS COMMAND CENTER</p>
         <h1 id="teamName">Our Team</h1>
-        <p class="muted">Official team hub · roster, overall Free Fire match stats, tournaments & scrims</p>
+        <p class="muted hero-tagline">Official team hub · roster intelligence · live performance & finance</p>
+        <div class="hero-chips">
+          <span class="chip"><i>⚡</i> Competitive Unit</span>
+          <span class="chip"><i>🎯</i> Rank Tracking</span>
+          <span class="chip"><i>💎</i> Premium Ops</span>
+        </div>
       </div>
     </div>
     <div id="adminPublishSlot" class="team-hero-actions"></div>
   </section>
 
+  <!-- Quick insights strip -->
+  <section class="insight-strip" id="insightStrip">
+    <div class="insight-card">
+      <span class="insight-label">RECENT FORM</span>
+      <div class="form-dots" id="recentFormDots"><span class="form-empty">—</span></div>
+    </div>
+    <div class="insight-card">
+      <span class="insight-label">STREAK</span>
+      <strong id="insightStreak">—</strong>
+      <small id="insightStreakSub">no active streak</small>
+    </div>
+    <div class="insight-card">
+      <span class="insight-label">BEST RANK</span>
+      <strong id="insightBestRank">—</strong>
+      <small>career peak</small>
+    </div>
+    <div class="insight-card">
+      <span class="insight-label">KILL RECORD</span>
+      <strong id="insightKillHigh">—</strong>
+      <small>single match high</small>
+    </div>
+    <div class="insight-card highlight">
+      <span class="insight-label">BOOYAH RATE</span>
+      <strong id="insightWinRate">0%</strong>
+      <small id="insightGamesSub">0 games logged</small>
+    </div>
+  </section>
+
   <!-- Overall Team Games & Finance Dashboard -->
-  <section class="results-section" style="margin-top:0;padding-top:0;border-top:none;">
+  <section class="results-section cyber-panel" style="margin-top:0;padding-top:0;border-top:none;">
     <div class="section-heading">
       <div>
         <p class="eyebrow">TEAM PERFORMANCE & FINANCE DASHBOARD</p>
@@ -296,25 +344,45 @@
     </div>
   </section>
 
-  <section class="roster-section">
+  <!-- Milestone badges -->
+  <section class="milestones-section cyber-panel" id="milestonesSection">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">UNLOCKED PROGRESS</p>
+        <h2>Team Milestones</h2>
+        <p class="muted">Career achievements powered by match data.</p>
+      </div>
+      <span class="roster-count" id="milestoneCount">0 UNLOCKED</span>
+    </div>
+    <div class="milestone-grid" id="milestoneGrid">
+      <div class="milestone locked"><span class="ms-icon">🎮</span><strong>First Blood</strong><small>Log 1 match</small></div>
+      <div class="milestone locked"><span class="ms-icon">🔥</span><strong>Hot Streak</strong><small>3 Booyahs</small></div>
+      <div class="milestone locked"><span class="ms-icon">💀</span><strong>Elim Machine</strong><small>50 total kills</small></div>
+      <div class="milestone locked"><span class="ms-icon">🏆</span><strong>Champion Path</strong><small>10 Booyahs</small></div>
+      <div class="milestone locked"><span class="ms-icon">📊</span><strong>Veteran</strong><small>25 matches</small></div>
+      <div class="milestone locked"><span class="ms-icon">👑</span><strong>Elite Ops</strong><small>50 matches</small></div>
+    </div>
+  </section>
+
+  <section class="roster-section cyber-panel">
     <div class="section-heading">
       <div>
         <p class="eyebrow">THE PLAYERS</p>
         <h2>Active Roster</h2>
-        <p class="muted">Active players of the team.</p>
+        <p class="muted">Active players of the team · holographic player cards</p>
       </div>
       <span class="roster-count">ACTIVE LINEUP</span>
     </div>
     <div id="rosterGrid" class="roster-grid"><p class="muted">Loading roster…</p></div>
   </section>
 
-  <section class="player-stats-section" id="playerStatsSection">
+  <section class="player-stats-section cyber-panel" id="playerStatsSection">
     <div class="player-stats-bar">
       <div class="player-stats-bar-info">
         <span class="player-stats-pill">PLAYERS</span>
         <div>
-          <strong>Player Cards</strong>
-          <small class="muted">Match count, booyahs & win rate per player — closed by default.</small>
+          <strong>Player Intel Cards</strong>
+          <small class="muted">Match count, booyahs & win rate per player — tap a card to filter history.</small>
         </div>
       </div>
       <div class="player-stats-bar-actions">
@@ -328,12 +396,12 @@
     </div>
   </section>
 
-  <section class="results-section">
+  <section class="results-section cyber-panel">
     <div class="section-heading">
       <div>
         <p class="eyebrow">MATCH & SCRIM HISTORY LOG</p>
         <h2>Tournaments & Scrims</h2>
-        <p class="muted">Search by match, filter by player or date, and inspect rank, profit/loss & playing lineup.</p>
+        <p class="muted">Search · filter by player or date · inspect rank, profit/loss & lineup — live tactical archive.</p>
       </div>
       <span class="roster-count" id="filteredMatchCount">0 MATCHES</span>
     </div>

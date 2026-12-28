@@ -122,23 +122,154 @@
     return { games, booyahs, top1, kills, plc, points, avgRank, winRate };
   }
 
+  function animateCount(el, target, opts = {}) {
+    if (!el) return;
+    const isPct = opts.suffix === '%';
+    const isRank = opts.isRank;
+    if (isRank || target === '—' || Number.isNaN(Number(target))) {
+      el.textContent = String(target);
+      return;
+    }
+    const end = Number(target) || 0;
+    const start = Number(String(el.textContent).replace(/[^\d.-]/g, '')) || 0;
+    if (start === end && el.textContent !== '') {
+      el.textContent = isPct ? `${end}%` : String(end);
+      return;
+    }
+    const dur = 700;
+    const t0 = performance.now();
+    el.classList.add('stat-animating');
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = Math.round(start + (end - start) * eased);
+      el.textContent = isPct ? `${val}%` : String(val);
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        el.textContent = isPct ? `${end}%` : String(end);
+        el.classList.remove('stat-animating');
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function computeInsights(items) {
+    // items expected newest-first
+    let bestRank = null;
+    let killHigh = 0;
+    let streakType = null;
+    let streakLen = 0;
+    const form = [];
+
+    for (let i = 0; i < items.length; i++) {
+      const r = items[i];
+      const rank = r.placement !== null && r.placement !== undefined && Number(r.placement) > 0
+        ? Number(r.placement) : null;
+      const isWin = !!(r.is_booyah || rank === 1 || (r.booyah_count && Number(r.booyah_count) > 0));
+      const isTop3 = rank !== null && rank <= 3;
+
+      if (rank !== null && (bestRank === null || rank < bestRank)) bestRank = rank;
+      if (r.kills !== null && r.kills !== undefined) {
+        killHigh = Math.max(killHigh, Number(r.kills) || 0);
+      }
+
+      if (i < 5) {
+        form.push(isWin ? 'w' : (isTop3 ? 't' : 'l'));
+      }
+
+      if (i === 0) {
+        streakType = isWin ? 'w' : 'l';
+        streakLen = 1;
+      } else if (streakType) {
+        const cur = isWin ? 'w' : 'l';
+        if (cur === streakType) streakLen += 1;
+        else streakType = null; // stop once broken when scanning newer→older
+      }
+    }
+
+    return { bestRank, killHigh, form, streakType, streakLen };
+  }
+
+  function renderInsights(items) {
+    const s = computeStats(items);
+    const ins = computeInsights(items);
+
+    const formEl = document.getElementById('recentFormDots');
+    if (formEl) {
+      if (!ins.form.length) {
+        formEl.innerHTML = '<span class="form-empty">—</span>';
+      } else {
+        formEl.innerHTML = ins.form.map((f) => {
+          const label = f === 'w' ? 'B' : (f === 't' ? 'T' : 'L');
+          return `<span class="form-dot ${f}" title="${f === 'w' ? 'Booyah' : f === 't' ? 'Top 3' : 'Out'}">${label}</span>`;
+        }).join('');
+      }
+    }
+
+    const streakEl = document.getElementById('insightStreak');
+    const streakSub = document.getElementById('insightStreakSub');
+    if (streakEl) {
+      if (ins.streakLen > 0 && ins.streakType) {
+        streakEl.textContent = `${ins.streakLen}${ins.streakType === 'w' ? 'W' : 'L'}`;
+        streakEl.style.color = ins.streakType === 'w' ? '#10b981' : '#f43f5e';
+        if (streakSub) streakSub.textContent = ins.streakType === 'w' ? 'booyah streak' : 'loss streak';
+      } else {
+        streakEl.textContent = '—';
+        streakEl.style.color = '';
+        if (streakSub) streakSub.textContent = 'no active streak';
+      }
+    }
+
+    const bestEl = document.getElementById('insightBestRank');
+    if (bestEl) bestEl.textContent = ins.bestRank !== null ? `#${ins.bestRank}` : '—';
+
+    const killEl = document.getElementById('insightKillHigh');
+    if (killEl) killEl.textContent = ins.killHigh > 0 ? String(ins.killHigh) : '—';
+
+    const wrEl = document.getElementById('insightWinRate');
+    if (wrEl) wrEl.textContent = s.winRate;
+    const gamesSub = document.getElementById('insightGamesSub');
+    if (gamesSub) gamesSub.textContent = `${s.games} game${s.games === 1 ? '' : 's'} logged`;
+
+    // Milestones
+    const defs = [
+      { key: 'first', test: s.games >= 1 },
+      { key: 'hot', test: s.booyahs >= 3 },
+      { key: 'elim', test: s.kills >= 50 },
+      { key: 'champ', test: s.booyahs >= 10 },
+      { key: 'vet', test: s.games >= 25 },
+      { key: 'elite', test: s.games >= 50 }
+    ];
+    const grid = document.getElementById('milestoneGrid');
+    if (grid) {
+      const cards = grid.querySelectorAll('.milestone');
+      let unlocked = 0;
+      cards.forEach((card, i) => {
+        const ok = defs[i] && defs[i].test;
+        card.classList.toggle('unlocked', !!ok);
+        card.classList.toggle('locked', !ok);
+        if (ok) unlocked += 1;
+      });
+      const cnt = document.getElementById('milestoneCount');
+      if (cnt) cnt.textContent = `${unlocked} UNLOCKED`;
+    }
+  }
+
   function renderStats(items) {
     const s = computeStats(items);
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = String(val);
-    };
-    setText('statMatches', s.games);
-    setText('statBooyahs', s.booyahs);
-    setText('statTop1', s.top1);
-    setText('statKills', s.kills);
-    setText('statPlc', s.plc);
-    setText('statPoints', s.points);
-    setText('statAvgRank', s.avgRank);
-    setText('statWinRate', s.winRate);
+    animateCount(document.getElementById('statMatches'), s.games);
+    animateCount(document.getElementById('statBooyahs'), s.booyahs);
+    animateCount(document.getElementById('statTop1'), s.top1);
+    animateCount(document.getElementById('statKills'), s.kills);
+    animateCount(document.getElementById('statPlc'), s.plc);
+    animateCount(document.getElementById('statPoints'), s.points);
+    const avgEl = document.getElementById('statAvgRank');
+    if (avgEl) avgEl.textContent = s.avgRank;
+    animateCount(document.getElementById('statWinRate'), parseInt(s.winRate, 10) || 0, { suffix: '%' });
     if (calcFilterLabelEl) {
       calcFilterLabelEl.textContent = activeFilter === 'All' ? 'ALL MATCHES' : `${activeFilter.toUpperCase()}S`;
     }
+    renderInsights(items);
   }
 
   function renderTeamHero() {
