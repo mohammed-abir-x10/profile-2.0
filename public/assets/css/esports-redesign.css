@@ -1,0 +1,91 @@
+/* Esports redesign: clean premium dark. Loads LAST on esports pages. */
+body.esports-page main.esports-page{--card:#0e1120;--card2:#131728;--hair:rgba(166,174,214,.14);--acc:#8b7dff;--acc2:#2ee3ff;max-width:1180px;display:flex;flex-direction:column;gap:clamp(28px,4vw,48px)}
+body.esports-page .fx-grid,body.esports-page .fx-scan,body.esports-page .fx-orbs,body.esports-page main .hero-status-bar .status-divider{display:none!important}
+body.esports-page main *{text-shadow:none!important}
+body.esports-page main .eyebrow{font-size:.72rem;letter-spacing:.18em;color:var(--acc)!important;margin:0 0 8px}
+/* section panels */
+body.esports-page main .cyber-panel,body.esports-page main .team-admin{background:var(--card)!important;border:1px solid var(--hair)!important;border-radius:28px!important;padding:clamp(20px,3.2vw,36px)!important;box-shadow:0 30px 60px -40px #000!important;animation:none!important}
+body.esports-page main .section-heading{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}
+body.esports-page main .section-heading h2{margin:0;font-size:clamp(1.4rem,2.6vw,2rem)}
+body.esports-page main .section-heading p.muted{margin:6px 0 0;max-width:60ch;font-size:.92rem}
+body.esports-page main .roster-count{padding:7px 14px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--txt-2)!important;background:rgba(255,255,255,.05)!important;border:1px solid var(--hair)}
+/* hero */
+body.esports-page main .team-hero{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;padding:clamp(28px,5vw,60px)!important;border:1px solid var(--hair)!important;border-radius:32px!important;background:radial-gradient(40rem 22rem at 100% -10%,rgba(139,125,255,.3),transparent 60%),radial-gradient(30rem 18rem at 0% 110%,rgba(46,227,255,.12),transparent 60%),var(--card)!important;box-shadow:0 40px 80px -44px #000!important}
+body.esports-page main .hero-status-bar{flex:0 0 100%;display:inline-flex;align-items:center;gap:10px;width:fit-content;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--hair)}
+body.esports-page main .status-text{font-size:.68rem;font-weight:800;letter-spacing:.14em;color:var(--txt-2)}
+body.esports-page main .team-brand{display:flex;align-items:center;gap:clamp(18px,3vw,36px);min-width:0;flex:1 1 420px}
+body.esports-page main .team-logo{flex:none;display:grid;place-items:center;width:clamp(84px,12vw,128px);height:clamp(84px,12vw,128px);border-radius:30px;font-size:3rem;overflow:hidden;background:var(--card2)!important;border:1px solid var(--hair)!important;box-shadow:0 20px 50px -20px rgba(139,125,255,.6)!important;animation:none!important}
+body.esports-page main .team-logo img{width:100%;height:100%;object-fit:cover}
+body.esports-page main .team-hero h1{margin:0;font-size:clamp(2.2rem,6vw,4.4rem);line-height:1;letter-spacing:-.04em;overflow-wrap:anywhere;background:linear-gradient(180deg,#fff 35%,#b9b4ff)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;animation:none!important}
+body.esports-page main .hero-tagline{margin:12px 0 0;font-size:1rem}
+body.esports-page main .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+body.esports-page main .hero-chips .chip{padding:6px 13px!important;font-size:.78rem!important;background:rgba(255,255,255,.05)!important;border:1px solid var(--hair)!important}
+body.esports-page main .hero-chips .chip i{font-style:normal;margin-right:4px}
+/* insight strip + stat tiles */
+body.esports-page main .insight-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+body.esports-page main .insight-card,body.esports-page main .ff-stat-card{display:flex;flex-direction:column;gap:6px;padding:20px!important;border-radius:22px!important;background:var(--card)!important;border:1px solid var(--hair)!important;box-shadow:none!important;transition:transform .3s var(--ease-out),border-color .3s}
+body.esports-page main .insight-card:hover,body.esports-page main .ff-stat-card:hover{transform:translateY(-3px);border-color:rgba(139,125,255,.45)!important}
+body.esports-page main .insight-card.highlight{background:linear-gradient(150deg,rgba(139,125,255,.32),rgba(46,227,255,.1)),var(--card)!important;border-color:rgba(139,125,255,.45)!important}
+body.esports-page main .insight-label,body.esports-page main .ff-stat-card span{font-size:.66rem;font-weight:800;letter-spacing:.14em;color:var(--txt-3)!important}
+body.esports-page main .insight-card strong,body.esports-page main .ff-stat-card b{font:800 clamp(1.5rem,2.6vw,2.1rem)/1.1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums}
+body.esports-page main .insight-card small{color:var(--txt-3)}
+body.esports-page main .ff-overall-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+body.esports-page main .ff-stat-card{background:var(--card2)!important}
+body.esports-page main .form-dots{display:flex;gap:6px;flex-wrap:wrap}
+/* tabs + filters */
+body.esports-page main .dashboard-switcher{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.esports-page main .esports-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--hair);border-radius:999px;background:rgba(255,255,255,.03)}
+body.esports-page main .esports-tabs .btn{min-height:36px;padding:7px 16px!important;border-radius:999px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--txt-2)!important;font-size:.85rem}
+body.esports-page main .esports-tabs .btn.on{background:var(--acc)!important;color:#fff!important;box-shadow:0 8px 20px -8px var(--acc)!important}
+body.esports-page main .history-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-bottom:24px}
+body.esports-page main .history-filters{display:flex;flex-wrap:wrap;gap:10px}
+body.esports-page main .history-input,body.esports-page main .history-select{min-height:42px;padding:9px 16px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid var(--hair)!important;color:var(--txt)!important}
+/* milestones */
+body.esports-page main .milestone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+body.esports-page main .milestone{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:20px;background:linear-gradient(150deg,rgba(139,125,255,.22),rgba(46,227,255,.06)),var(--card2);border:1px solid rgba(139,125,255,.4);box-shadow:none}
+body.esports-page main .milestone.locked{background:rgba(255,255,255,.02);border:1px dashed var(--hair);opacity:.55}
+body.esports-page main .milestone.locked .ms-icon{filter:grayscale(1)}
+body.esports-page main .ms-icon{font-size:1.7rem}
+body.esports-page main .milestone small{color:var(--txt-3)}
+/* roster */
+body.esports-page main .roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
+body.esports-page main .roster-card{overflow:hidden;padding:0!important;border-radius:24px!important;background:var(--card2)!important;border:1px solid var(--hair)!important}
+body.esports-page main .roster-photo{aspect-ratio:1/1;width:100%;display:grid;place-items:center;font-size:3rem;background:linear-gradient(160deg,#1b1f35,#0c0e19)}
+body.esports-page main .roster-photo img{width:100%;height:100%;object-fit:cover}
+body.esports-page main .roster-info{padding:16px 18px 20px}
+body.esports-page main .roster-info h3,body.esports-page main .roster-info strong{display:block;margin:0 0 4px;font-size:1.08rem;color:#fff}
+body.esports-page main .roster-role{display:inline-block;margin:4px 0;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--acc);background:rgba(139,125,255,.14)}
+body.esports-page main .roster-uid{display:block;font-size:.8rem;color:var(--txt-3);font-variant-numeric:tabular-nums}
+/* player intel cards */
+body.esports-page main .player-stats-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+body.esports-page main .player-stats-bar-info{display:flex;align-items:center;gap:14px}
+body.esports-page main .player-stats-pill,body.esports-page main .admin-pill{padding:5px 12px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.12em;color:var(--acc);background:rgba(139,125,255,.14)}
+body.esports-page main .player-stats-bar-actions,body.esports-page main .team-admin-bar,body.esports-page main .team-admin-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+body.esports-page main .team-admin-bar{justify-content:space-between}
+body.esports-page main .player-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:22px}
+body.esports-page main .player-stat-card{text-align:left;padding:0;overflow:hidden;color:var(--txt);border-radius:22px;background:var(--card2);border:1px solid var(--hair);cursor:pointer;transition:transform .3s var(--ease-out),border-color .3s}
+body.esports-page main .player-stat-card:hover,body.esports-page main .player-stat-card.is-active{transform:translateY(-3px);border-color:var(--acc)}
+body.esports-page main .player-stat-banner{display:flex;align-items:center;gap:14px;padding:18px;background:linear-gradient(120deg,rgba(139,125,255,.18),transparent)}
+body.esports-page main .player-stat-avatar{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--card);border:2px solid rgba(139,125,255,.5)}
+body.esports-page main .player-stat-avatar img{width:100%;height:100%;object-fit:cover}
+body.esports-page main .player-stat-role{display:block;font-size:.66rem;font-weight:800;letter-spacing:.12em;color:var(--acc)}
+body.esports-page main .player-rank-badge{margin-left:auto;font:800 .8rem var(--font-display);color:var(--txt-2)}
+body.esports-page main .player-rank-badge.rank-1{color:#ffd166}body.esports-page main .player-rank-badge.rank-2{color:#d5dbe8}body.esports-page main .player-rank-badge.rank-3{color:#e6a06b}
+body.esports-page main .player-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair)}
+body.esports-page main .ps-cell{display:flex;flex-direction:column;gap:2px;padding:12px;background:var(--card2)}
+body.esports-page main .ps-cell b{font:800 1.1rem var(--font-display);color:#fff}
+body.esports-page main .ps-cell span{font-size:.62rem;font-weight:700;letter-spacing:.08em;color:var(--txt-3);text-transform:uppercase}
+body.esports-page main .player-rate-block{padding:14px 18px 18px}
+body.esports-page main .player-rate-track{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+body.esports-page main .player-rate-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+/* results */
+body.esports-page main .esports-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+body.esports-page main .esports-card{display:flex;flex-direction:column;gap:12px;padding:22px!important;border-radius:24px!important;background:var(--card2)!important;border:1px solid var(--hair)!important}
+body.esports-page main .result-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+body.esports-page main .esports-card h3{margin:0;font-size:1.15rem}
+body.esports-page main .lineup-tag{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.74rem;font-weight:700;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--hair)}
+body.esports-page main .match-lineup-tags{display:flex;flex-wrap:wrap;gap:6px}
+body.esports-page main .scrim-finance-strip{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--hair)}
+body.esports-page main .empty-results{padding:48px 20px;text-align:center}
+@media(max-width:1000px){body.esports-page main .insight-strip{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){body.esports-page main .insight-strip{grid-template-columns:repeat(2,1fr)}body.esports-page main .insight-card:last-child{grid-column:1/-1}body.esports-page main .team-hero{border-radius:26px!important}body.esports-page main .team-brand{flex-direction:column;align-items:flex-start}body.esports-page main .section-heading{align-items:flex-start}}
