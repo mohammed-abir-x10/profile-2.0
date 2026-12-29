@@ -1,0 +1,18 @@
+/* Esports finishing layer: load after premium.css */
+.esports-page .dashboard-switcher{padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.esports-page .dashboard-switcher::-webkit-scrollbar{display:none}
+.esports-page .filter{border-radius:999px!important;white-space:nowrap}
+.esports-page .filter.ghost:not(.on){background:rgba(255,255,255,.04)!important;box-shadow:none!important}
+.esports-page .filter.on{background:linear-gradient(180deg,#8a7bff,var(--violet-deep))!important;color:#fff!important}
+.esports-page .status-text{font-weight:700;letter-spacing:.12em;font-size:.72rem;color:var(--txt-2)}
+.esports-page .ps-split small{font-size:.7em;font-weight:600;color:var(--txt-3)}
+.esports-page .esports-result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.esports-page .esports-result-text{margin:12px 0 0;color:var(--txt-2);line-height:1.6}
+/* loading placeholders become shimmering skeletons */
+#results>p.muted:only-child,#rosterGrid>p.muted:only-child{position:relative;grid-column:1/-1;min-height:96px;display:grid;place-items:center;border:1px dashed var(--line-strong);border-radius:var(--r-lg);background:linear-gradient(100deg,rgba(255,255,255,.02) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,.02) 70%);background-size:250% 100%;animation:skeleton 1.6s linear infinite;text-align:center;padding:24px}
+.esports-page img{background:var(--ink-3)}
+.esports-page .result-media{border-radius:var(--r-md);max-height:420px;object-fit:cover;width:100%}
+.esports-page button,.esports-page a.btn{-webkit-tap-highlight-color:transparent}
+/* lighter ambient effects on phones: better scroll performance and battery */
+@media (max-width:700px){.esports-page .fx-scan{display:none}.esports-page .fx-orbs .orb{filter:blur(46px);opacity:.5}.esports-page .esports-result-actions .btn{flex:1}}
+@media (prefers-reduced-motion:reduce){.esports-page .fx-scan,.esports-page .fx-orbs .orb{animation:none!important}#results>p.muted:only-child,#rosterGrid>p.muted:only-child{animation:none}}

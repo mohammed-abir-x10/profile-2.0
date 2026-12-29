@@ -538,7 +538,7 @@
             if (window.showToast) window.showToast('Roster member removed');
             await loadTeam();
           } catch (err) {
-            alert(err.message);
+            (window.showToast ? showToast(err.message) : alert(err.message));
           }
         });
       });
@@ -732,7 +732,7 @@
           if (typeof loadFinanceDashboard === 'function') loadFinanceDashboard();
         } catch (err) {
           if (window.showToast) window.showToast(err.message || 'Delete failed');
-          else alert(err.message || 'Delete failed');
+          else (window.showToast ? showToast(err.message || 'Delete failed') : alert(err.message || 'Delete failed'));
           btn.disabled = false;
         }
       });
