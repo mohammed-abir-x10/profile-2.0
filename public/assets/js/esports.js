@@ -230,29 +230,6 @@
     if (wrEl) wrEl.textContent = s.winRate;
     const gamesSub = document.getElementById('insightGamesSub');
     if (gamesSub) gamesSub.textContent = `${s.games} game${s.games === 1 ? '' : 's'} logged`;
-
-    // Milestones
-    const defs = [
-      { key: 'first', test: s.games >= 1 },
-      { key: 'hot', test: s.booyahs >= 3 },
-      { key: 'elim', test: s.kills >= 50 },
-      { key: 'champ', test: s.booyahs >= 10 },
-      { key: 'vet', test: s.games >= 25 },
-      { key: 'elite', test: s.games >= 50 }
-    ];
-    const grid = document.getElementById('milestoneGrid');
-    if (grid) {
-      const cards = grid.querySelectorAll('.milestone');
-      let unlocked = 0;
-      cards.forEach((card, i) => {
-        const ok = defs[i] && defs[i].test;
-        card.classList.toggle('unlocked', !!ok);
-        card.classList.toggle('locked', !ok);
-        if (ok) unlocked += 1;
-      });
-      const cnt = document.getElementById('milestoneCount');
-      if (cnt) cnt.textContent = `${unlocked} UNLOCKED`;
-    }
   }
 
   function renderStats(items) {
